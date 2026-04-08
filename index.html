@@ -1,1645 +1,1314 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Rational Basis Review</title>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg: #FFFFFF;
-            --surface: #F7F5F0;
-            --surface-alt: #EDEBE5;
-            --text: #1A1A1A;
-            --text-secondary: #5C5C5C;
-            --accent: #E3120B;
-            --accent-secondary: #0D47A1;
-            --border: #D5D1C9;
-            --border-light: #E8E5DE;
-            --chart-color-1: #E3120B;
-            --chart-color-2: #0D47A1;
-            --chart-color-3: #2E7D32;
-            --chart-color-4: #F57C00;
-            --chart-color-5: #6A1B9A;
-            --chart-color-6: #00838F;
-            --chart-color-7: #C62828;
-            --chart-color-8: #1565C0;
-            --font: 'Georgia', 'Times New Roman', serif;
-            --font-mono: 'Courier New', monospace;
-        }
-
-        body.theme-ft {
-            --bg: #FFF1E5;
-            --surface: #F2DFCE;
-            --surface-alt: #E8D3BF;
-            --text: #33302E;
-            --text-secondary: #807973;
-            --accent: #0D7680;
-            --accent-secondary: #CC0000;
-            --border: #CCC1B7;
-            --border-light: #DDD2C7;
-            --chart-color-1: #0D7680;
-            --chart-color-2: #CC0000;
-            --chart-color-3: #2E6E9E;
-            --chart-color-4: #EB5E00;
-            --chart-color-5: #6B3FA0;
-            --chart-color-6: #00994D;
-            --chart-color-7: #2E8B57;
-            --chart-color-8: #B8860B;
-        }
-
-        body.theme-bloomberg {
-            --bg: #0A0A0A;
-            --surface: #1A1A1A;
-            --surface-alt: #252525;
-            --text: #E0E0E0;
-            --text-secondary: #999999;
-            --accent: #FF6600;
-            --accent-secondary: #00BFFF;
-            --border: #333333;
-            --border-light: #2A2A2A;
-            --chart-color-1: #FF6600;
-            --chart-color-2: #00BFFF;
-            --chart-color-3: #00FF88;
-            --chart-color-4: #FF3366;
-            --chart-color-5: #FFD700;
-            --chart-color-6: #9966FF;
-            --chart-color-7: #00CED1;
-            --chart-color-8: #FF69B4;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-        }
-
-        body {
-            font-family: var(--font);
-            background-color: var(--bg);
-            color: var(--text);
-        }
-
-        .app-container {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-        }
-
-        header {
-            border-bottom: 3px solid var(--accent);
-            padding: 16px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--bg);
-        }
-
-        header h1 {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            margin: 0;
-            color: var(--text);
-        }
-
-        header p {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin: 2px 0 0;
-            letter-spacing: 0.5px;
-        }
-
-        .theme-buttons {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .theme-buttons span {
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .theme-btn {
-            padding: 4px 10px;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text-secondary);
-            font-family: var(--font);
-            font-size: 11px;
-            cursor: pointer;
-            border-radius: 3px;
-            transition: all 0.15s ease;
-        }
-
-        .theme-btn.active {
-            border-color: var(--accent);
-            background: var(--accent);
-            color: #FFF;
-        }
-
-        nav {
-            display: flex;
-            gap: 0;
-            border-bottom: 1px solid var(--border);
-            padding: 0 24px;
-            background: var(--surface);
-        }
-
-        nav button {
-            padding: 10px 18px;
-            border: none;
-            border-bottom: 2px solid transparent;
-            background: transparent;
-            color: var(--text-secondary);
-            font-family: var(--font);
-            font-size: 13px;
-            font-weight: 400;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        nav button.active {
-            border-bottom-color: var(--accent);
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .main-content {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .sidebar {
-            width: 280px;
-            border-right: 1px solid var(--border);
-            padding: 16px;
-            overflow-y: auto;
-            background: var(--surface);
-            flex-shrink: 0;
-        }
-
-        .sidebar h3 {
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            margin-top: 16px;
-        }
-
-        .sidebar h3:first-child {
-            margin-top: 0;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 6px 10px;
-            border: 1px solid var(--border);
-            border-radius: 3px;
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font);
-            font-size: 12px;
-            margin-bottom: 8px;
-            outline: none;
-        }
-
-        .variable-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 16px;
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 4px;
-            border: 1.5px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            font-family: var(--font);
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .chip:hover {
-            border-color: var(--accent);
-        }
-
-        .chip.selected {
-            background: rgba(227, 18, 11, 0.1);
-            border-color: var(--accent);
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .chip-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: currentColor;
-            opacity: 0.6;
-        }
-
-        .chip.selected .chip-dot {
-            opacity: 1;
-        }
-
-        .chip-unit {
-            font-size: 10px;
-            opacity: 0.6;
-        }
-
-        .country-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-
-        .tag {
-            padding: 4px 10px;
-            border-radius: 3px;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text-secondary);
-            font-family: var(--font);
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .tag.active {
-            border-color: var(--accent);
-            background: var(--accent);
-            color: #FFF;
-            font-weight: 600;
-        }
-
-        .tab-content {
-            display: none;
-            flex: 1;
-            overflow: auto;
-            padding: 20px;
-        }
-
-        .tab-content.active {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .content-area {
-            flex: 1;
-            overflow: auto;
-            background: var(--bg);
-        }
-
-        .chart-container {
-            width: 100%;
-            height: 420px;
-            background: var(--bg);
-            padding: 10px;
-        }
-
-        svg {
-            font-family: var(--font);
-        }
-
-        .chart-controls {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .control-group {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .control-label {
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        .control-button {
-            padding: 4px 10px;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text);
-            font-family: var(--font);
-            font-size: 12px;
-            cursor: pointer;
-            border-radius: 3px;
-            transition: all 0.15s ease;
-        }
-
-        .control-button.active {
-            background: var(--accent);
-            color: #FFF;
-            border-color: var(--accent);
-        }
-
-        .checkbox-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            color: var(--text);
-            cursor: pointer;
-        }
-
-        .data-table {
-            width: 100%;
-            margin-top: 16px;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-
-        .data-table th {
-            background: var(--surface);
-            color: var(--text);
-            padding: 8px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-weight: 600;
-        }
-
-        .data-table td {
-            padding: 8px;
-            border-bottom: 1px solid var(--border-light);
-            color: var(--text);
-        }
-
-        .data-table tr:hover {
-            background: var(--surface);
-        }
-
-        .heatmap-container {
-            overflow-x: auto;
-            padding: 10px 0;
-        }
-
-        .timeline-container {
-            display: flex;
-            gap: 20px;
-        }
-
-        .timeline-panel {
-            flex: 0 0 300px;
-        }
-
-        .timeline-chart {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .amendment-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 8px 0;
-            border-left: 3px solid var(--border);
-            padding-left: 16px;
-            margin-left: 40px;
-            position: relative;
-        }
-
-        .amendment-year {
-            position: absolute;
-            left: -52px;
-            font-family: var(--font-mono);
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        .amendment-dot {
-            position: absolute;
-            left: -8px;
-            top: 10px;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent);
-            border: 2px solid var(--bg);
-        }
-
-        .amendment-content p {
-            font-family: var(--font);
-            font-size: 13px;
-            color: var(--text);
-            font-weight: 500;
-            margin: 0;
-        }
-
-        .amendment-tag {
-            display: inline-block;
-            margin-top: 3px;
-            padding: 1px 6px;
-            border-radius: 2px;
-            background: rgba(227, 18, 11, 0.2);
-            color: var(--accent);
-            font-size: 10px;
-            font-family: var(--font);
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .constitution-preamble {
-            background: var(--surface-alt);
-            padding: 16px;
-            border-radius: 4px;
-            border-left: 4px solid var(--accent);
-            margin-bottom: 16px;
-        }
-
-        .constitution-preamble p {
-            font-size: 13px;
-            line-height: 1.7;
-            color: var(--text);
-            font-style: italic;
-            margin: 0;
-        }
-
-        .constitution-section {
-            margin-bottom: 14px;
-        }
-
-        .constitution-section-title {
-            font-weight: 600;
-            font-size: 12px;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .constitution-section-text {
-            font-size: 13px;
-            line-height: 1.6;
-            color: var(--text);
-            margin: 4px 0 0;
-        }
-
-        .scatter-controls {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .select-input {
-            padding: 4px 8px;
-            border: 1px solid var(--border);
-            border-radius: 3px;
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font);
-            font-size: 12px;
-            outline: none;
-        }
-
-        .slider-container {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .slider-input {
-            width: 200px;
-        }
-
-        .footer {
-            padding: 12px 24px;
-            border-top: 1px solid var(--border);
-            background: var(--surface);
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .empty-state {
-            padding: 40px;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-
-        .empty-state p {
-            font-size: 16px;
-            margin: 0;
-        }
-
-        .empty-state p:last-child {
-            font-size: 13px;
-            margin-top: 8px;
-            opacity: 0.6;
-        }
-
-        /* D3 Chart Styling */
-        .line {
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .axis-label {
-            font-family: var(--font);
-            font-size: 12px;
-            fill: var(--text-secondary);
-        }
-
-        .grid-line {
-            stroke: var(--border-light);
-            stroke-dasharray: 3 3;
-            stroke-opacity: 0.5;
-        }
-
-        .tooltip {
-            position: absolute;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 10px 14px;
-            border-radius: 3px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-            font-family: var(--font);
-            font-size: 12px;
-            pointer-events: none;
-            z-index: 1000;
-        }
-
-        .tooltip-title {
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text);
-        }
-
-        .tooltip-item {
-            color: var(--text);
-            margin: 3px 0;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Fine Print — Global Legal & Economic Analysis</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&family=Work+Sans:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300" rel="stylesheet">
+<style>
+:root {
+    --navy: #2C4A6E;
+    --navy-light: #3D6490;
+    --gold: #B8924A;
+    --gold-light: #D4AE6B;
+    --teal: #4A8C8C;
+    --terracotta: #C46D4E;
+    --sage: #6B8F6B;
+    --dusty-purple: #7B6B8A;
+    --context-gray: #C4BFB6;
+    --deep-red: #A63D40;
+    --deep-green: #3E7A5E;
+    --cream: #F0EBE0;
+    --cream-dark: #E5DFD3;
+    --cream-darker: #D8D3C8;
+    --text-primary: #1A1A2E;
+    --text-secondary: #6B6560;
+    --white: #FFFFFF;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    font-family: 'Work Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-primary);
+}
+h1, h2, h3 { font-family: 'Newsreader', serif; }
+
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 2px solid var(--gold);
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.header-title {
+    font-family: 'Newsreader', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+}
+.header-subtitle {
+    font-family: 'Work Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+}
+
+/* Layout */
+.app-layout {
+    display: flex;
+    height: calc(100vh - 68px);
+}
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 16px;
+    border-right: 1px solid var(--cream-dark);
+    background: var(--cream);
+}
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--cream-dark);
+}
+.sidebar-section-header h3 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+}
+.sidebar-section-header .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--text-secondary);
+    transition: transform 0.2s;
+}
+.sidebar-section.collapsed .sidebar-section-header .material-symbols-outlined {
+    transform: rotate(-90deg);
+}
+.sidebar-section.collapsed .pill-container { display: none; }
+.pill-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 0;
+}
+.pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--cream-darker);
+    background: var(--white);
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.3;
+}
+.pill:hover { border-color: var(--navy-light); color: var(--navy); }
+.pill.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+    font-weight: 500;
+}
+.pill.active-gold {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--white);
+    font-weight: 500;
+}
+.group-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 0 4px;
+}
+.group-pill {
+    padding: 3px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--gold-light);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.group-pill:hover { background: var(--gold); color: var(--white); }
+.group-pill.active { background: var(--gold); color: var(--white); }
+.country-search {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--cream-darker);
+    border-radius: 6px;
+    background: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--text-primary);
+    outline: none;
+    margin-bottom: 4px;
+}
+.country-search:focus { border-color: var(--navy-light); }
+
+/* Main content */
+.main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+}
+.controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.year-input {
+    width: 64px;
+    padding: 5px 8px;
+    border: 1px solid var(--cream-darker);
+    border-radius: 4px;
+    background: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--text-primary);
+    text-align: center;
+    outline: none;
+}
+.year-input:focus { border-color: var(--navy); }
+.year-separator {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+.selection-summary {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* Main chart card */
+.chart-card {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+}
+.chart-card svg { width: 100%; display: block; }
+
+/* Alternative charts strip */
+.alt-charts-strip {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+.alt-card {
+    flex-shrink: 0;
+    width: 280px;
+    background: var(--white);
+    border-radius: 6px;
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+}
+.alt-card:hover { border-color: var(--cream-darker); }
+.alt-card.active { border-color: var(--navy); }
+.alt-card svg { width: 100%; display: block; }
+.alt-card-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* Empty state */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 400px;
+    color: var(--context-gray);
+}
+.empty-state h2 {
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+}
+.empty-state p {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+/* D3 chart styles */
+.grid-line {
+    stroke: var(--cream-dark);
+    stroke-width: 1;
+}
+.chart-headline {
+    font-family: 'Newsreader', serif;
+    font-weight: 600;
+    fill: var(--text-primary);
+}
+.chart-source {
+    font-family: 'Inter', sans-serif;
+    fill: var(--context-gray);
+}
+.axis text {
+    font-family: 'Inter', sans-serif;
+    fill: var(--text-secondary);
+}
+.axis path, .axis line { stroke: var(--cream-darker); }
+.direct-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+}
+.event-line {
+    stroke: var(--terracotta);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+    opacity: 0.6;
+}
+.event-label {
+    font-family: 'Inter', sans-serif;
+    fill: var(--terracotta);
+    font-size: 9px;
+}
+</style>
 </head>
-<body class="theme-economist">
-    <div class="app-container">
-        <!-- HEADER -->
-        <header>
-            <div>
-                <h1>THE RATIONAL BASIS REVIEW</h1>
-                <p>Constitutional & Economic Data Explorer</p>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="header-title">The Fine Print</div>
+        <div class="header-subtitle">Global Legal & Economic Analysis</div>
+    </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section" id="section-economic">
+            <div class="sidebar-section-header" onclick="toggleSection('section-economic')">
+                <h3>Economic Indicators</h3>
+                <span class="material-symbols-outlined">expand_more</span>
             </div>
-            <div class="theme-buttons">
-                <span>Theme:</span>
-                <button class="theme-btn active" onclick="switchTheme('economist')">Economist</button>
-                <button class="theme-btn" onclick="switchTheme('ft')">FT</button>
-                <button class="theme-btn" onclick="switchTheme('bloomberg')">Bloomberg</button>
+            <div class="pill-container" id="economic-pills"></div>
+        </div>
+        <div class="sidebar-section" id="section-governance">
+            <div class="sidebar-section-header" onclick="toggleSection('section-governance')">
+                <h3>Governance Indicators</h3>
+                <span class="material-symbols-outlined">expand_more</span>
             </div>
-        </header>
-
-        <!-- NAVIGATION -->
-        <nav>
-            <button class="tab-btn active" onclick="switchTab('explorer')">Chart Explorer</button>
-            <button class="tab-btn" onclick="switchTab('scatter')">Cross-Plot</button>
-            <button class="tab-btn" onclick="switchTab('heatmap')">Democracy Heatmap</button>
-            <button class="tab-btn" onclick="switchTab('timeline')">Constitutional Timeline</button>
-            <button class="tab-btn" onclick="switchTab('texts')">Constitutional Texts</button>
-        </nav>
-
-        <!-- MAIN CONTENT -->
-        <div class="main-content">
-            <!-- SIDEBAR (visible in explorer & scatter) -->
-            <aside class="sidebar" id="sidebar" style="display: none;">
-                <h3>Variables</h3>
-                <input type="text" class="search-input" id="varSearch" placeholder="Search variables..." onkeyup="filterVariables()">
-                <div class="variable-chips" id="variableChips"></div>
-
+            <div class="pill-container" id="governance-pills"></div>
+        </div>
+        <div class="sidebar-section" id="section-social">
+            <div class="sidebar-section-header" onclick="toggleSection('section-social')">
+                <h3>Social Indicators</h3>
+                <span class="material-symbols-outlined">expand_more</span>
+            </div>
+            <div class="pill-container" id="social-pills"></div>
+        </div>
+        <div class="sidebar-section" id="section-countries">
+            <div class="sidebar-section-header" onclick="toggleSection('section-countries')">
                 <h3>Countries</h3>
-                <input type="text" class="search-input" id="countrySearch" placeholder="Search countries..." onkeyup="filterCountries()">
-                <div class="country-tags" id="countryTags"></div>
-            </aside>
-
-            <!-- TAB CONTENT -->
-            <div class="content-area">
-                <!-- EXPLORER TAB -->
-                <div class="tab-content active" id="explorer-tab">
-                    <div class="chart-controls">
-                        <div class="control-group">
-                            <label class="control-label">Chart Type:</label>
-                            <button class="control-button active" onclick="setChartType('line')">Line</button>
-                            <button class="control-button" onclick="setChartType('area')">Area</button>
-                            <button class="control-button" onclick="setChartType('bar')">Bar</button>
-                        </div>
-                        <label class="checkbox-label">
-                            <input type="checkbox" id="showEventsCheck" checked onchange="updateChart()">
-                            Show Events
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" id="showAmendmentsCheck" checked onchange="updateChart()">
-                            Show Amendments
-                        </label>
-                    </div>
-                    <div class="chart-container" id="explorerChart"></div>
-                    <table class="data-table" id="latestValuesTable">
-                        <thead>
-                            <tr>
-                                <th>Country</th>
-                                <th id="col1"></th>
-                                <th id="col2"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="tableBody"></tbody>
-                    </table>
-                </div>
-
-                <!-- SCATTER TAB -->
-                <div class="tab-content" id="scatter-tab">
-                    <div class="scatter-controls">
-                        <div class="control-group">
-                            <label class="control-label">X-Axis:</label>
-                            <select class="select-input" id="xAxisVar" onchange="updateScatter()"></select>
-                        </div>
-                        <div class="control-group">
-                            <label class="control-label">Y-Axis:</label>
-                            <select class="select-input" id="yAxisVar" onchange="updateScatter()"></select>
-                        </div>
-                        <div class="slider-container">
-                            <label class="control-label">Year:</label>
-                            <input type="range" class="select-input slider-input" id="yearSlider" min="1990" max="2024" value="2023" onchange="updateScatter()">
-                            <span id="yearDisplay">2023</span>
-                        </div>
-                    </div>
-                    <div class="chart-container" id="scatterChart"></div>
-                </div>
-
-                <!-- HEATMAP TAB -->
-                <div class="tab-content" id="heatmap-tab">
-                    <div class="heatmap-container" id="heatmapContainer"></div>
-                </div>
-
-                <!-- TIMELINE TAB -->
-                <div class="tab-content" id="timeline-tab">
-                    <div class="control-group" style="margin-bottom: 12px;">
-                        <label class="control-label">Country:</label>
-                        <select class="select-input" id="timelineCountry" onchange="updateTimeline()">
-                            <option value="USA">United States</option>
-                            <option value="IND">India</option>
-                            <option value="FRA">France</option>
-                            <option value="GBR">United Kingdom</option>
-                            <option value="DEU">Germany</option>
-                            <option value="CHN">China</option>
-                            <option value="BRA">Brazil</option>
-                            <option value="ZAF">South Africa</option>
-                            <option value="KOR">South Korea</option>
-                            <option value="RUS">Russia</option>
-                        </select>
-                    </div>
-                    <div class="timeline-container">
-                        <div class="timeline-panel" id="timelinePanel"></div>
-                        <div class="timeline-chart" id="timelineChart"></div>
-                    </div>
-                </div>
-
-                <!-- TEXTS TAB -->
-                <div class="tab-content" id="texts-tab">
-                    <div class="control-group" style="margin-bottom: 12px;">
-                        <label class="control-label">Country:</label>
-                        <select class="select-input" id="textsCountry" onchange="updateTexts()">
-                            <option value="USA">United States</option>
-                            <option value="IND">India</option>
-                            <option value="FRA">France</option>
-                            <option value="DEU">Germany</option>
-                        </select>
-                    </div>
-                    <div id="textsPanel"></div>
-                </div>
+                <span class="material-symbols-outlined">expand_more</span>
             </div>
+            <div class="group-pills" id="group-pills"></div>
+            <input type="text" class="country-search" id="country-search" placeholder="Search countries..." oninput="filterCountries()">
+            <div class="pill-container" id="country-pills"></div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+        <div class="controls-bar">
+            <input type="number" class="year-input" id="year-min" value="1990" min="1900" max="2025">
+            <span class="year-separator">to</span>
+            <input type="number" class="year-input" id="year-max" value="2024" min="1900" max="2025">
+            <span class="selection-summary" id="selection-summary"></span>
         </div>
 
-        <!-- FOOTER -->
-        <footer class="footer">
-            <div id="footerStats">Data sources: World Bank, V-Dem, Constitutional texts</div>
-        </footer>
-    </div>
-
-    <script>
-        // ═══════════════════════════════════════════════════════════
-        // CONFIGURATION & DATA
-        // ═══════════════════════════════════════════════════════════
-
-        const THEMES = {
-            economist: {
-                name: 'The Economist',
-                bg: '#FFFFFF',
-                surface: '#F7F5F0',
-                surfaceAlt: '#EDEBE5',
-                text: '#1A1A1A',
-                textSecondary: '#5C5C5C',
-                accent: '#E3120B',
-                accentSecondary: '#0D47A1',
-                border: '#D5D1C9',
-                borderLight: '#E8E5DE',
-                chartColors: ['#E3120B', '#0D47A1', '#2E7D32', '#F57C00', '#6A1B9A', '#00838F', '#C62828', '#1565C0'],
-                heatmapRange: ['#B71C1C', '#E53935', '#EF9A9A', '#FFFFFF', '#90CAF9', '#1E88E5', '#0D47A1'],
-            },
-            ft: {
-                name: 'Financial Times',
-                bg: '#FFF1E5',
-                surface: '#F2DFCE',
-                surfaceAlt: '#E8D3BF',
-                text: '#33302E',
-                textSecondary: '#807973',
-                accent: '#0D7680',
-                accentSecondary: '#CC0000',
-                border: '#CCC1B7',
-                borderLight: '#DDD2C7',
-                chartColors: ['#0D7680', '#CC0000', '#2E6E9E', '#EB5E00', '#6B3FA0', '#00994D', '#2E8B57', '#B8860B'],
-                heatmapRange: ['#CC0000', '#E57373', '#FFAB91', '#FFF1E5', '#80CBC4', '#26A69A', '#0D7680'],
-            },
-            bloomberg: {
-                name: 'Bloomberg',
-                bg: '#0A0A0A',
-                surface: '#1A1A1A',
-                surfaceAlt: '#252525',
-                text: '#E0E0E0',
-                textSecondary: '#999999',
-                accent: '#FF6600',
-                accentSecondary: '#00BFFF',
-                border: '#333333',
-                borderLight: '#2A2A2A',
-                chartColors: ['#FF6600', '#00BFFF', '#00FF88', '#FF3366', '#FFD700', '#9966FF', '#00CED1', '#FF69B4'],
-                heatmapRange: ['#FF3366', '#FF6B6B', '#FFB4A2', '#333333', '#64DFDF', '#48BFE3', '#00BFFF'],
-            }
-        };
-
-        const COUNTRIES = {
-            USA: { name: 'United States', region: 'North America', iso3: 'USA' },
-            GBR: { name: 'United Kingdom', region: 'Europe', iso3: 'GBR' },
-            FRA: { name: 'France', region: 'Europe', iso3: 'FRA' },
-            DEU: { name: 'Germany', region: 'Europe', iso3: 'DEU' },
-            IND: { name: 'India', region: 'South Asia', iso3: 'IND' },
-            CHN: { name: 'China', region: 'East Asia', iso3: 'CHN' },
-            JPN: { name: 'Japan', region: 'East Asia', iso3: 'JPN' },
-            BRA: { name: 'Brazil', region: 'Latin America', iso3: 'BRA' },
-            ZAF: { name: 'South Africa', region: 'Sub-Saharan Africa', iso3: 'ZAF' },
-            KOR: { name: 'South Korea', region: 'East Asia', iso3: 'KOR' },
-            TWN: { name: 'Taiwan', region: 'East Asia', iso3: 'TWN' },
-            RUS: { name: 'Russia', region: 'Europe & Central Asia', iso3: 'RUS' },
-            NGA: { name: 'Nigeria', region: 'Sub-Saharan Africa', iso3: 'NGA' },
-            ARG: { name: 'Argentina', region: 'Latin America', iso3: 'ARG' },
-            TUR: { name: 'Turkey', region: 'Europe & Central Asia', iso3: 'TUR' },
-            IDN: { name: 'Indonesia', region: 'Southeast Asia', iso3: 'IDN' },
-            MEX: { name: 'Mexico', region: 'Latin America', iso3: 'MEX' },
-            SWE: { name: 'Sweden', region: 'Europe', iso3: 'SWE' },
-            SGP: { name: 'Singapore', region: 'Southeast Asia', iso3: 'SGP' },
-            CHL: { name: 'Chile', region: 'Latin America', iso3: 'CHL' },
-        };
-
-        const VARIABLES = [
-            { id: 'NY.GDP.PCAP.CD', name: 'GDP per Capita', unit: 'US$', category: 'Output', code: 'NY.GDP.PCAP.CD' },
-            { id: 'NY.GDP.PCAP.PP.CD', name: 'GDP per Capita PPP', unit: 'US$', category: 'Output', code: 'NY.GDP.PCAP.PP.CD' },
-            { id: 'NY.GDP.MKTP.KD.ZG', name: 'GDP Growth Rate', unit: '%', category: 'Output', code: 'NY.GDP.MKTP.KD.ZG' },
-            { id: 'SI.POV.GINI', name: 'Gini Index', unit: 'index', category: 'Inequality', code: 'SI.POV.GINI' },
-            { id: 'NE.GDI.TOTL.ZS', name: 'Gross Capital Formation', unit: '% GDP', category: 'Investment', code: 'NE.GDI.TOTL.ZS' },
-            { id: 'BX.KLT.DINV.WD.GD.ZS', name: 'Foreign Direct Investment', unit: '% GDP', category: 'Investment', code: 'BX.KLT.DINV.WD.GD.ZS' },
-            { id: 'NE.EXP.GNFS.ZS', name: 'Exports', unit: '% GDP', category: 'Trade', code: 'NE.EXP.GNFS.ZS' },
-            { id: 'NE.IMP.GNFS.ZS', name: 'Imports', unit: '% GDP', category: 'Trade', code: 'NE.IMP.GNFS.ZS' },
-            { id: 'GC.TAX.TOTL.GD.ZS', name: 'Tax Revenue', unit: '% GDP', category: 'Fiscal', code: 'GC.TAX.TOTL.GD.ZS' },
-            { id: 'GC.XPN.TOTL.GD.ZS', name: 'Government Expenditure', unit: '% GDP', category: 'Fiscal', code: 'GC.XPN.TOTL.GD.ZS' },
-            { id: 'v2x_libdem', name: 'Liberal Democracy Index', unit: '0-1', category: 'Governance', code: 'v2x_libdem' },
-            { id: 'v2x_polyarchy', name: 'Electoral Democracy', unit: '0-1', category: 'Governance', code: 'v2x_polyarchy' },
-            { id: 'v2x_rule', name: 'Rule of Law', unit: '0-1', category: 'Governance', code: 'v2x_rule' },
-        ];
-
-        const HISTORICAL_EVENTS = [
-            { year: 2008, label: 'Global Financial Crisis', type: 'crisis' },
-            { year: 2020, label: 'COVID-19 pandemic', type: 'crisis' },
-            { year: 1997, label: 'Asian Financial Crisis', type: 'crisis' },
-            { year: 1989, label: 'Fall of Berlin Wall', type: 'political' },
-            { year: 1991, label: 'Soviet Union dissolves', type: 'political' },
-        ];
-
-        const CONSTITUTIONAL_AMENDMENTS = {
-            USA: [
-                { year: 1791, title: 'Bill of Rights (1st-10th)', category: 'rights' },
-                { year: 1865, title: '13th Amendment — Abolition of Slavery', category: 'rights' },
-                { year: 1868, title: '14th Amendment — Equal Protection', category: 'rights' },
-                { year: 1870, title: '15th Amendment — Voting Rights', category: 'rights' },
-                { year: 1920, title: '19th Amendment — Women\'s Suffrage', category: 'rights' },
-            ],
-            IND: [
-                { year: 1951, title: '1st Amendment — Land reform', category: 'economic' },
-                { year: 1976, title: '42nd Amendment — Emergency powers', category: 'structural' },
-                { year: 1992, title: '73rd Amendment — Panchayati Raj', category: 'structural' },
-                { year: 2002, title: '86th Amendment — Right to Education', category: 'rights' },
-            ],
-            FRA: [
-                { year: 1958, title: 'Fifth Republic Constitution', category: 'structural' },
-                { year: 1962, title: 'Direct election of President', category: 'structural' },
-                { year: 2000, title: 'Presidential term reduced', category: 'structural' },
-            ],
-            GBR: [
-                { year: 1998, title: 'Human Rights Act', category: 'rights' },
-                { year: 1998, title: 'Scotland Act — devolution', category: 'structural' },
-            ],
-            DEU: [
-                { year: 1949, title: 'Basic Law adopted', category: 'structural' },
-                { year: 1990, title: 'Reunification amendments', category: 'structural' },
-            ],
-            CHN: [
-                { year: 1982, title: 'Current Constitution adopted', category: 'structural' },
-                { year: 2004, title: 'Human rights & property', category: 'rights' },
-            ],
-            BRA: [
-                { year: 1988, title: 'New Democratic Constitution', category: 'structural' },
-            ],
-            ZAF: [
-                { year: 1996, title: 'Final Constitution adopted', category: 'structural' },
-            ],
-            KOR: [
-                { year: 1987, title: 'Sixth Republic — democratization', category: 'rights' },
-            ],
-            RUS: [
-                { year: 1993, title: 'Post-Soviet Constitution', category: 'structural' },
-            ]
-        };
-
-        const CONSTITUTION_TEXTS = {
-            USA: {
-                title: 'Constitution of the United States (1787)',
-                preamble: 'We the People of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity, do ordain and establish this Constitution for the United States of America.',
-                sections: [
-                    { title: 'Article I, §8', text: 'The Congress shall have Power To lay and collect Taxes, Duties, Imposts and Excises, to pay the Debts and provide for the common Defence and general Welfare of the United States.' },
-                    { title: 'Amendment XIV, §1', text: 'No State shall make or enforce any law which shall abridge the privileges or immunities of citizens; nor shall any State deprive any person of life, liberty, or property, without due process of law; nor deny to any person within its jurisdiction the equal protection of the laws.' },
-                ]
-            },
-            IND: {
-                title: 'Constitution of India (1950)',
-                preamble: 'WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute India into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens JUSTICE, social, economic and political; LIBERTY of thought, expression, belief, faith and worship; EQUALITY of status and of opportunity.',
-                sections: [
-                    { title: 'Article 19', text: 'All citizens shall have the right to freedom of speech and expression; to assemble peaceably and without arms; to form associations or unions; to move freely throughout the territory of India.' },
-                    { title: 'Article 21', text: 'No person shall be deprived of his life or personal liberty except according to procedure established by law.' },
-                ]
-            },
-            FRA: {
-                title: 'Constitution of the Fifth Republic (1958)',
-                preamble: 'The French people solemnly proclaim their attachment to the Rights of Man and the principles of national sovereignty as defined by the Declaration of 1789, confirmed and complemented by the Preamble to the Constitution of 1946.',
-                sections: [
-                    { title: 'Article 1', text: 'France shall be an indivisible, secular, democratic and social Republic. It shall ensure the equality of all citizens before the law, without distinction of origin, race or religion.' },
-                ]
-            },
-            DEU: {
-                title: 'Basic Law for the Federal Republic of Germany (1949)',
-                preamble: 'Conscious of their responsibility before God and man, inspired by the determination to promote world peace as an equal partner in a united Europe, the German people, in the exercise of their constituent power, have adopted this Basic Law.',
-                sections: [
-                    { title: 'Article 1', text: 'Human dignity shall be inviolable. To respect and protect it shall be the duty of all state authority.' },
-                    { title: 'Article 20', text: 'The Federal Republic of Germany is a democratic and social federal state. All state authority is derived from the people.' },
-                ]
-            }
-        };
-
-        // ═══════════════════════════════════════════════════════════
-        // STATE MANAGEMENT
-        // ═══════════════════════════════════════════════════════════
-
-        let state = {
-            theme: 'economist',
-            activeTab: 'explorer',
-            selectedVariables: ['NY.GDP.PCAP.CD', 'v2x_libdem'],
-            selectedCountries: ['USA', 'IND', 'DEU', 'CHN'],
-            chartType: 'line',
-            data: {},
-            filteredVariables: [...VARIABLES],
-            filteredCountries: Object.keys(COUNTRIES),
-            allCountries: Object.keys(COUNTRIES),
-        };
-
-        // ═══════════════════════════════════════════════════════════
-        // SYNTHETIC DATA GENERATOR (fallback)
-        // ═══════════════════════════════════════════════════════════
-
-        function generateCountryData(countryCode) {
-            const baseValues = {
-                USA: { gdp0: 10000, gdpGrowth: 0.035, gini: 40, libDem: 0.85 },
-                GBR: { gdp0: 8000, gdpGrowth: 0.03, gini: 35, libDem: 0.88 },
-                FRA: { gdp0: 7500, gdpGrowth: 0.028, gini: 33, libDem: 0.82 },
-                DEU: { gdp0: 7000, gdpGrowth: 0.032, gini: 31, libDem: 0.87 },
-                IND: { gdp0: 300, gdpGrowth: 0.055, gini: 35, libDem: 0.55 },
-                CHN: { gdp0: 200, gdpGrowth: 0.08, gini: 38, libDem: 0.08 },
-                JPN: { gdp0: 9000, gdpGrowth: 0.025, gini: 33, libDem: 0.82 },
-                BRA: { gdp0: 2500, gdpGrowth: 0.03, gini: 54, libDem: 0.65 },
-                ZAF: { gdp0: 2800, gdpGrowth: 0.02, gini: 63, libDem: 0.62 },
-                KOR: { gdp0: 1500, gdpGrowth: 0.065, gini: 32, libDem: 0.72 },
-                TWN: { gdp0: 2000, gdpGrowth: 0.06, gini: 30, libDem: 0.74 },
-                RUS: { gdp0: 3000, gdpGrowth: 0.02, gini: 40, libDem: 0.25 },
-                NGA: { gdp0: 500, gdpGrowth: 0.04, gini: 43, libDem: 0.35 },
-                ARG: { gdp0: 3500, gdpGrowth: 0.015, gini: 42, libDem: 0.68 },
-                TUR: { gdp0: 2000, gdpGrowth: 0.045, gini: 42, libDem: 0.35 },
-                IDN: { gdp0: 600, gdpGrowth: 0.05, gini: 38, libDem: 0.48 },
-                MEX: { gdp0: 2200, gdpGrowth: 0.025, gini: 48, libDem: 0.52 },
-                SWE: { gdp0: 12000, gdpGrowth: 0.028, gini: 27, libDem: 0.92 },
-                SGP: { gdp0: 5000, gdpGrowth: 0.06, gini: 41, libDem: 0.38 },
-                CHL: { gdp0: 2200, gdpGrowth: 0.04, gini: 50, libDem: 0.72 },
-            };
-
-            const base = baseValues[countryCode] || baseValues.USA;
-            const data = [];
-
-            for (let year = 1990; year <= 2024; year++) {
-                const t = (year - 1990) / 34;
-                const cyclical = Math.sin(year * 0.5) * 0.02;
-                const crisis2008 = year >= 2008 && year <= 2010 ? -0.05 * (1 - (year - 2008) / 3) : 0;
-                const covid = year === 2020 ? -0.08 : year === 2021 ? 0.04 : 0;
-
-                const growthMod = 1 + base.gdpGrowth + cyclical + crisis2008 + covid;
-                const gdp = year === 1990 ? base.gdp0 : data[data.length - 1]['NY.GDP.PCAP.CD'] * growthMod;
-
-                let libDem = base.libDem;
-                if (countryCode === 'KOR' && year >= 1987) libDem = Math.min(0.95, base.libDem + 0.15 * Math.min(1, (year - 1987) / 10));
-                if (countryCode === 'TWN' && year >= 1996) libDem = Math.min(0.95, base.libDem + 0.2 * Math.min(1, (year - 1996) / 10));
-                if (countryCode === 'ZAF' && year >= 1994) libDem = Math.min(0.95, base.libDem + 0.2 * Math.min(1, (year - 1994) / 10));
-
-                const noise = (Math.random() - 0.5) * 2;
-
-                const point = {
-                    iso3: countryCode,
-                    year,
-                    'NY.GDP.PCAP.CD': Math.round(gdp),
-                    'NY.GDP.PCAP.PP.CD': Math.round(gdp * 1.3),
-                    'NY.GDP.MKTP.KD.ZG': +(base.gdpGrowth * 100 + noise * 2).toFixed(1),
-                    'SI.POV.GINI': +(base.gini + noise * 1.5).toFixed(1),
-                    'NE.GDI.TOTL.ZS': +(20 + noise * 3).toFixed(1),
-                    'BX.KLT.DINV.WD.GD.ZS': +(3 + noise * 1).toFixed(1),
-                    'NE.EXP.GNFS.ZS': +(25 + noise * 4).toFixed(1),
-                    'NE.IMP.GNFS.ZS': +(25 + noise * 4).toFixed(1),
-                    'GC.TAX.TOTL.GD.ZS': +(17 + t * 5 + noise).toFixed(1),
-                    'GC.XPN.TOTL.GD.ZS': +(18 + t * 6 + noise).toFixed(1),
-                    'v2x_libdem': +(libDem + noise * 0.02).toFixed(3),
-                    'v2x_polyarchy': +(libDem * 0.95 + noise * 0.02).toFixed(3),
-                    'v2x_rule': +(libDem * 0.9 + noise * 0.02).toFixed(3),
-                };
-
-                data.push(point);
-            }
-
-            return data;
-        }
-
-        function initializeData() {
-            for (const code of Object.keys(COUNTRIES)) {
-                state.data[code] = generateCountryData(code);
-            }
-        }
-
-        // ═══════════════════════════════════════════════════════════
-        // UI INITIALIZATION & RENDERING
-        // ═══════════════════════════════════════════════════════════
-
-        function renderVariableChips() {
-            const container = document.getElementById('variableChips');
-            container.innerHTML = '';
-            state.filteredVariables.forEach(v => {
-                const chip = document.createElement('button');
-                chip.className = 'chip' + (state.selectedVariables.includes(v.id) ? ' selected' : '');
-                chip.innerHTML = `<span class="chip-dot"></span>${v.name}<span class="chip-unit">${v.unit}</span>`;
-                chip.onclick = () => toggleVariable(v.id);
-                container.appendChild(chip);
-            });
-        }
-
-        function renderCountryTags() {
-            const container = document.getElementById('countryTags');
-            container.innerHTML = '';
-            state.filteredCountries.forEach(code => {
-                const tag = document.createElement('button');
-                tag.className = 'tag' + (state.selectedCountries.includes(code) ? ' active' : '');
-                tag.textContent = COUNTRIES[code].name.split(' ')[0];
-                tag.onclick = () => toggleCountry(code);
-                container.appendChild(tag);
-            });
-        }
-
-        function toggleVariable(id) {
-            if (state.selectedVariables.includes(id)) {
-                state.selectedVariables = state.selectedVariables.filter(v => v !== id);
-            } else {
-                state.selectedVariables.push(id);
-            }
-            renderVariableChips();
-            updateChart();
-        }
-
-        function toggleCountry(code) {
-            if (state.selectedCountries.includes(code)) {
-                state.selectedCountries = state.selectedCountries.filter(c => c !== code);
-            } else {
-                state.selectedCountries.push(code);
-            }
-            renderCountryTags();
-            updateChart();
-        }
-
-        function filterVariables() {
-            const query = document.getElementById('varSearch').value.toLowerCase();
-            state.filteredVariables = VARIABLES.filter(v =>
-                v.name.toLowerCase().includes(query) || v.category.toLowerCase().includes(query)
-            );
-            renderVariableChips();
-        }
-
-        function filterCountries() {
-            const query = document.getElementById('countrySearch').value.toLowerCase();
-            state.filteredCountries = state.allCountries.filter(code =>
-                COUNTRIES[code].name.toLowerCase().includes(query) ||
-                COUNTRIES[code].region.toLowerCase().includes(query)
-            );
-            renderCountryTags();
-        }
-
-        // ═══════════════════════════════════════════════════════════
-        // TAB MANAGEMENT
-        // ═══════════════════════════════════════════════════════════
-
-        function switchTab(tabName) {
-            state.activeTab = tabName;
-
-            // Update button states
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-
-            // Update tab visibility
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-            document.getElementById(tabName + '-tab').classList.add('active');
-
-            // Update sidebar visibility
-            const sidebar = document.getElementById('sidebar');
-            if (tabName === 'explorer' || tabName === 'scatter') {
-                sidebar.style.display = 'flex';
-                sidebar.style.flexDirection = 'column';
-                sidebar.style.flexShrink = '0';
-            } else {
-                sidebar.style.display = 'none';
-            }
-
-            // Update content
-            if (tabName === 'explorer') {
-                updateChart();
-            } else if (tabName === 'scatter') {
-                updateScatterControls();
-                updateScatter();
-            } else if (tabName === 'heatmap') {
-                updateHeatmap();
-            } else if (tabName === 'timeline') {
-                updateTimeline();
-            } else if (tabName === 'texts') {
-                updateTexts();
-            }
-        }
-
-        // ═══════════════════════════════════════════════════════════
-        // CHART EXPLORER
-        // ═══════════════════════════════════════════════════════════
-
-        function setChartType(type) {
-            state.chartType = type;
-            document.querySelectorAll('.control-button').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            updateChart();
-        }
-
-        function updateChart() {
-            if (state.selectedVariables.length === 0 || state.selectedCountries.length === 0) {
-                document.getElementById('explorerChart').innerHTML = '<div class="empty-state"><p>Select variables and countries to generate charts</p><p>Choose from the panels on the left</p></div>';
-                return;
-            }
-
-            const svg = d3.select('#explorerChart').node();
-            svg.innerHTML = '';
-
-            const margin = { top: 20, right: 60, bottom: 30, left: 60 };
-            const width = svg.clientWidth - margin.left - margin.right;
-            const height = svg.clientHeight - margin.top - margin.bottom;
-
-            const g = d3.select(svg).append('g')
-                .attr('transform', `translate(${margin.left},${margin.top})`);
-
-            // Prepare data
-            const years = d3.range(1990, 2025);
-            const chartData = [];
-
-            years.forEach(year => {
-                const point = { year };
-                state.selectedCountries.forEach(country => {
-                    state.selectedVariables.forEach(varId => {
-                        const countryData = state.data[country].find(d => d.year === year);
-                        if (countryData) {
-                            point[`${country}_${varId}`] = countryData[varId];
-                        }
-                    });
-                });
-                chartData.push(point);
-            });
-
-            // Create scales
-            const xScale = d3.scaleLinear()
-                .domain(d3.extent(years))
-                .range([0, width]);
-
-            // Determine Y scale - use first variable
-            const firstVar = state.selectedVariables[0];
-            const allValues = chartData.flatMap(d =>
-                state.selectedCountries.map(c => d[`${c}_${firstVar}`])
-            ).filter(v => v !== undefined);
-
-            const yScale = d3.scaleLinear()
-                .domain([Math.min(0, d3.min(allValues) * 0.9), d3.max(allValues) * 1.1])
-                .range([height, 0]);
-
-            // Add grid
-            g.append('g')
-                .attr('class', 'grid')
-                .attr('opacity', 0.1)
-                .call(d3.axisLeft(yScale)
-                    .tickSize(-width)
-                    .tickFormat('')
-                );
-
-            // Add lines
-            const colors = THEMES[state.theme].chartColors;
-            let colorIndex = 0;
-
-            state.selectedCountries.forEach(country => {
-                state.selectedVariables.forEach(varId => {
-                    const line = d3.line()
-                        .x(d => xScale(d.year))
-                        .y(d => yScale(d[`${country}_${varId}`]));
-
-                    const countryName = COUNTRIES[country].name;
-                    const varName = VARIABLES.find(v => v.id === varId)?.name || varId;
-
-                    if (state.chartType === 'line') {
-                        g.append('path')
-                            .datum(chartData)
-                            .attr('fill', 'none')
-                            .attr('stroke', colors[colorIndex % colors.length])
-                            .attr('stroke-width', 2)
-                            .attr('d', line);
-                    } else if (state.chartType === 'area') {
-                        const area = d3.area()
-                            .x(d => xScale(d.year))
-                            .y0(height)
-                            .y1(d => yScale(d[`${country}_${varId}`]));
-
-                        g.append('path')
-                            .datum(chartData)
-                            .attr('fill', colors[colorIndex % colors.length])
-                            .attr('fill-opacity', 0.1)
-                            .attr('d', area);
-
-                        g.append('path')
-                            .datum(chartData)
-                            .attr('fill', 'none')
-                            .attr('stroke', colors[colorIndex % colors.length])
-                            .attr('stroke-width', 2)
-                            .attr('d', line);
-                    }
-
-                    colorIndex++;
-                });
-            });
-
-            // Add axes
-            g.append('g')
-                .attr('transform', `translate(0,${height})`)
-                .call(d3.axisBottom(xScale).tickFormat(d3.format('d')))
-                .attr('color', getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'));
-
-            g.append('g')
-                .call(d3.axisLeft(yScale))
-                .attr('color', getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'));
-
-            // Update data table
-            updateDataTable();
-        }
-
-        function updateDataTable() {
-            const latestYear = 2024;
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
-
-            // Set column headers
-            if (state.selectedVariables.length >= 2) {
-                document.getElementById('col1').textContent = VARIABLES.find(v => v.id === state.selectedVariables[0])?.name || '';
-                document.getElementById('col2').textContent = VARIABLES.find(v => v.id === state.selectedVariables[1])?.name || '';
-            }
-
-            state.selectedCountries.forEach(country => {
-                const countryData = state.data[country].find(d => d.year === latestYear);
-                if (!countryData) return;
-
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td><strong>${COUNTRIES[country].name}</strong></td>
-                    <td>${formatValue(countryData[state.selectedVariables[0]], state.selectedVariables[0])}</td>
-                    <td>${formatValue(countryData[state.selectedVariables[1]], state.selectedVariables[1])}</td>
-                `;
-                tbody.appendChild(row);
-            });
-        }
-
-        function formatValue(val, indicatorId) {
-            if (val == null) return '—';
-
-            if (indicatorId.startsWith('v2x')) {
-                return val.toFixed(3);
-            } else if (indicatorId.includes('.ZS') || indicatorId.includes('.GD.ZS')) {
-                return val.toFixed(1) + '%';
-            } else if (indicatorId.includes('.CD') || indicatorId.includes('.PP.CD')) {
-                return '$' + Math.round(val).toLocaleString();
-            } else if (indicatorId.includes('NY.GDP.MKTP.KD.ZG') || indicatorId.includes('FP.CPI.TOTL.ZG')) {
-                return val.toFixed(1) + '%';
-            } else if (indicatorId === 'SI.POV.GINI') {
-                return val.toFixed(1);
-            }
-
-            return val.toLocaleString();
-        }
-
-        // ═══════════════════════════════════════════════════════════
-        // SCATTER PLOT
-        // ═══════════════════════════════════════════════════════════
-
-        function updateScatterControls() {
-            const xSelect = document.getElementById('xAxisVar');
-            const ySelect = document.getElementById('yAxisVar');
-
-            xSelect.innerHTML = '';
-            ySelect.innerHTML = '';
-
-            VARIABLES.forEach(v => {
-                const opt1 = document.createElement('option');
-                opt1.value = v.id;
-                opt1.textContent = v.name;
-                if (v.id === state.selectedVariables[0]) opt1.selected = true;
-                xSelect.appendChild(opt1);
-
-                const opt2 = document.createElement('option');
-                opt2.value = v.id;
-                opt2.textContent = v.name;
-                if (state.selectedVariables.length > 1 && v.id === state.selectedVariables[1]) opt2.selected = true;
-                ySelect.appendChild(opt2);
-            });
-        }
-
-        function updateScatter() {
-            const xVarId = document.getElementById('xAxisVar').value;
-            const yVarId = document.getElementById('yAxisVar').value;
-            const year = parseInt(document.getElementById('yearSlider').value);
-            document.getElementById('yearDisplay').textContent = year;
-
-            if (!xVarId || !yVarId || state.selectedCountries.length === 0) {
-                document.getElementById('scatterChart').innerHTML = '<div class="empty-state"><p>Select variables and countries</p></div>';
-                return;
-            }
-
-            const svg = d3.select('#scatterChart').node();
-            svg.innerHTML = '';
-
-            const margin = { top: 20, right: 30, bottom: 40, left: 60 };
-            const width = svg.clientWidth - margin.left - margin.right;
-            const height = svg.clientHeight - margin.top - margin.bottom;
-
-            const g = d3.select(svg).append('g')
-                .attr('transform', `translate(${margin.left},${margin.top})`);
-
-            // Prepare scatter data
-            const scatterData = state.selectedCountries.map(country => {
-                const countryData = state.data[country].find(d => d.year === year);
-                if (!countryData) return null;
-                return {
-                    country: COUNTRIES[country].name,
-                    code: country,
-                    x: countryData[xVarId],
-                    y: countryData[yVarId]
-                };
-            }).filter(Boolean);
-
-            if (scatterData.length === 0) {
-                document.getElementById('scatterChart').innerHTML = '<div class="empty-state"><p>No data available</p></div>';
-                return;
-            }
-
-            // Create scales
-            const xValues = scatterData.map(d => d.x);
-            const yValues = scatterData.map(d => d.y);
-
-            const xScale = d3.scaleLinear()
-                .domain([d3.min(xValues) * 0.9, d3.max(xValues) * 1.1])
-                .range([0, width]);
-
-            const yScale = d3.scaleLinear()
-                .domain([d3.min(yValues) * 0.9, d3.max(yValues) * 1.1])
-                .range([height, 0]);
-
-            // Add grid
-            g.append('g')
-                .attr('opacity', 0.1)
-                .call(d3.axisLeft(yScale)
-                    .tickSize(-width)
-                    .tickFormat('')
-                );
-
-            // Add dots
-            const colors = THEMES[state.theme].chartColors;
-            g.selectAll('circle')
-                .data(scatterData)
-                .enter()
-                .append('circle')
-                .attr('cx', d => xScale(d.x))
-                .attr('cy', d => yScale(d.y))
-                .attr('r', 6)
-                .attr('fill', (d, i) => colors[i % colors.length])
-                .attr('opacity', 0.8);
-
-            // Add labels
-            g.selectAll('text.country-label')
-                .data(scatterData)
-                .enter()
-                .append('text')
-                .attr('class', 'country-label')
-                .attr('x', d => xScale(d.x))
-                .attr('y', d => yScale(d.y) - 12)
-                .attr('text-anchor', 'middle')
-                .attr('font-size', '10px')
-                .attr('fill', getComputedStyle(document.documentElement).getPropertyValue('--text'))
-                .text(d => d.code);
-
-            // Add axes
-            g.append('g')
-                .attr('transform', `translate(0,${height})`)
-                .call(d3.axisBottom(xScale))
-                .attr('color', getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'));
-
+        <div class="chart-card" id="main-chart-card">
+            <div id="main-chart-container"></div>
+        </div>
+
+        <div class="alt-charts-strip" id="alt-charts-strip"></div>
+    </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// THE FINE PRINT — Chart Engine
+// ═══════════════════════════════════════════════════════════
+
+const PALETTE = ['#2C4A6E','#B8924A','#4A8C8C','#C46D4E','#6B8F6B','#7B6B8A','#A63D40','#3E7A5E'];
+const CONTEXT_COLOR = '#C4BFB6';
+
+const App = {
+    variables: [],
+    countries: {},
+    groups: {},
+    selectedIndicators: new Set(),
+    selectedCountries: new Set(),
+    yearMin: 1990,
+    yearMax: 2024,
+    cache: new Map(),
+    currentData: null,
+    currentEvents: null,
+    mainChartType: null,
+    allCountryCodes: [],
+};
+
+// ── Initialization ──
+async function init() {
+    const resp = await fetch('/api/variables');
+    const { variables, countries } = await resp.json();
+    App.variables = variables;
+    App.countries = countries.countries || {};
+    App.groups = countries.groups || {};
+    App.allCountryCodes = Object.keys(App.countries).sort((a, b) =>
+        (App.countries[a].name || a).localeCompare(App.countries[b].name || b)
+    );
+    buildSidebar();
+    showEmptyState();
+}
+document.addEventListener('DOMContentLoaded', init);
+
+// ── Sidebar Builder ──
+function buildSidebar() {
+    const cats = { economic: 'economic-pills', governance: 'governance-pills', social: 'social-pills' };
+    for (const [cat, containerId] of Object.entries(cats)) {
+        const container = document.getElementById(containerId);
+        const vars = App.variables.filter(v => v.sidebar_cat === cat);
+        vars.forEach(v => {
+            const pill = document.createElement('button');
+            pill.className = 'pill';
+            pill.textContent = v.name;
+            pill.dataset.id = v.id;
+            pill.onclick = () => toggleIndicator(v.id, pill);
+            container.appendChild(pill);
+        });
+    }
+
+    // Group pills
+    const groupContainer = document.getElementById('group-pills');
+    for (const name of Object.keys(App.groups)) {
+        const pill = document.createElement('button');
+        pill.className = 'group-pill';
+        pill.textContent = name;
+        pill.dataset.group = name;
+        pill.onclick = () => toggleGroup(name, pill);
+        groupContainer.appendChild(pill);
+    }
+
+    // Country pills
+    renderCountryPills();
+}
+
+function renderCountryPills(filter = '') {
+    const container = document.getElementById('country-pills');
+    container.innerHTML = '';
+    const lf = filter.toLowerCase();
+    App.allCountryCodes.forEach(iso3 => {
+        const meta = App.countries[iso3];
+        const name = meta?.name || iso3;
+        if (lf && !name.toLowerCase().includes(lf) && !iso3.toLowerCase().includes(lf)) return;
+        const pill = document.createElement('button');
+        pill.className = 'pill' + (App.selectedCountries.has(iso3) ? ' active-gold' : '');
+        pill.textContent = name;
+        pill.dataset.iso3 = iso3;
+        pill.onclick = () => toggleCountry(iso3, pill);
+        container.appendChild(pill);
+    });
+}
+
+function filterCountries() {
+    const q = document.getElementById('country-search').value;
+    renderCountryPills(q);
+}
+
+// ── Toggle Logic ──
+function toggleSection(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+}
+
+function toggleIndicator(id, pill) {
+    if (App.selectedIndicators.has(id)) {
+        App.selectedIndicators.delete(id);
+        pill.classList.remove('active');
+    } else {
+        App.selectedIndicators.add(id);
+        pill.classList.add('active');
+    }
+    debouncedFetch();
+}
+
+function toggleCountry(iso3, pill) {
+    if (App.selectedCountries.has(iso3)) {
+        App.selectedCountries.delete(iso3);
+        pill.classList.remove('active-gold');
+    } else {
+        App.selectedCountries.add(iso3);
+        pill.classList.add('active-gold');
+    }
+    updateGroupPillStates();
+    debouncedFetch();
+}
+
+function toggleGroup(name, pill) {
+    const members = App.groups[name] || [];
+    const allSelected = members.every(c => App.selectedCountries.has(c));
+    members.forEach(c => { if (allSelected) App.selectedCountries.delete(c); else App.selectedCountries.add(c); });
+    renderCountryPills(document.getElementById('country-search').value);
+    updateGroupPillStates();
+    debouncedFetch();
+}
+
+function updateGroupPillStates() {
+    document.querySelectorAll('.group-pill').forEach(pill => {
+        const members = App.groups[pill.dataset.group] || [];
+        const allIn = members.length > 0 && members.every(c => App.selectedCountries.has(c));
+        pill.classList.toggle('active', allIn);
+    });
+}
+
+// ── Data Fetching ──
+let fetchTimeout;
+function debouncedFetch() {
+    clearTimeout(fetchTimeout);
+    fetchTimeout = setTimeout(fetchDataAndRender, 250);
+}
+
+async function fetchDataAndRender() {
+    updateSelectionSummary();
+    if (App.selectedIndicators.size === 0 || App.selectedCountries.size === 0) {
+        showEmptyState();
+        return;
+    }
+    App.yearMin = parseInt(document.getElementById('year-min').value) || 1960;
+    App.yearMax = parseInt(document.getElementById('year-max').value) || 2024;
+
+    const indicators = [...App.selectedIndicators].sort().join(',');
+    const countries = [...App.selectedCountries].sort().join(',');
+    const key = `${indicators}|${countries}|${App.yearMin}|${App.yearMax}`;
+
+    if (!App.cache.has(key)) {
+        const params = new URLSearchParams({ indicators, countries, year_min: App.yearMin, year_max: App.yearMax });
+        const [dataResp, evtResp] = await Promise.all([
+            fetch(`/api/data?${params}`),
+            fetch(`/api/events?countries=${countries}&year_min=${App.yearMin}&year_max=${App.yearMax}`)
+        ]);
+        App.cache.set(key, {
+            data: (await dataResp.json()).data,
+            events: (await evtResp.json()).events,
+        });
+    }
+
+    const cached = App.cache.get(key);
+    App.currentData = cached.data;
+    App.currentEvents = cached.events;
+    renderCharts();
+}
+
+function updateSelectionSummary() {
+    const s = document.getElementById('selection-summary');
+    const ni = App.selectedIndicators.size;
+    const nc = App.selectedCountries.size;
+    s.textContent = ni || nc ? `${ni} indicator${ni !== 1 ? 's' : ''}, ${nc} countr${nc !== 1 ? 'ies' : 'y'}` : '';
+}
+
+document.getElementById('year-min').addEventListener('change', () => { App.cache.clear(); debouncedFetch(); });
+document.getElementById('year-max').addEventListener('change', () => { App.cache.clear(); debouncedFetch(); });
+
+// ── Empty State ──
+function showEmptyState() {
+    const container = document.getElementById('main-chart-container');
+    container.innerHTML = '<div class="empty-state"><h2>Select indicators and countries</h2><p>Choose from the sidebar to generate charts</p></div>';
+    document.getElementById('alt-charts-strip').innerHTML = '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHART ENGINE
+// ═══════════════════════════════════════════════════════════
+
+function getIndicatorMeta(id) {
+    return App.variables.find(v => v.id === id) || { id, name: id, unit: '', format: '.2f', scale: 'linear', source: '' };
+}
+
+function assignColors(countryCodes) {
+    const map = {};
+    countryCodes.forEach((c, i) => { map[c] = PALETTE[i % PALETTE.length]; });
+    return map;
+}
+
+function countryName(iso3) {
+    return App.countries[iso3]?.name || iso3;
+}
+
+// ── Chart Type Selection ──
+function selectChartTypes(nInd, nCountries, hasEvents) {
+    let primary, alts;
+    if (nInd === 1 && nCountries <= 6) {
+        primary = 'spaghetti';
+        alts = ['ranked_bar', 'slope', 'lollipop', 'diverging_bar'];
+    } else if (nInd === 1 && nCountries > 6) {
+        primary = 'small_multiples';
+        alts = ['spaghetti', 'ranked_bar', 'diverging_bar'];
+    } else if (nInd === 2) {
+        primary = 'scatter';
+        alts = ['dual_axis', 'connected_scatter', 'spaghetti', 'slope'];
+    } else {
+        primary = 'small_multiples';
+        alts = ['spaghetti', 'ranked_bar'];
+    }
+    if (hasEvents && !alts.includes('spaghetti')) alts.push('spaghetti');
+    return { primary, alts };
+}
+
+const CHART_NAMES = {
+    spaghetti: 'Line Chart',
+    small_multiples: 'Small Multiples',
+    slope: 'Slope Chart',
+    scatter: 'Scatter Plot',
+    ranked_bar: 'Ranked Bar',
+    dual_axis: 'Dual Axis',
+    diverging_bar: 'Change Chart',
+    lollipop: 'Dot Plot',
+    connected_scatter: 'Trajectory',
+};
+
+// ── Shared Utilities ──
+function chartMargins(isMain) {
+    return isMain
+        ? { top: 50, right: 110, bottom: 40, left: 60 }
+        : { top: 20, right: 40, bottom: 24, left: 36 };
+}
+
+function addHeadline(svg, text, width, isMain) {
+    if (!isMain) return;
+    svg.append('text')
+        .attr('class', 'chart-headline')
+        .attr('x', 0).attr('y', 24)
+        .attr('font-size', 18)
+        .text(text);
+}
+
+function addSource(svg, indicators, width, height) {
+    const sources = [...new Set(indicators.map(id => getIndicatorMeta(id).source))].join(', ');
+    svg.append('text')
+        .attr('class', 'chart-source')
+        .attr('x', 0).attr('y', height - 4)
+        .attr('font-size', 10)
+        .text(`Source: ${sources}`);
+}
+
+function addGridlines(g, yScale, width) {
+    const ticks = yScale.ticks(5);
+    ticks.forEach(t => {
+        g.append('line')
+            .attr('class', 'grid-line')
+            .attr('x1', 0).attr('x2', width)
+            .attr('y1', yScale(t)).attr('y2', yScale(t));
+    });
+}
+
+function addEventAnnotations(g, events, xScale, height, isMain) {
+    if (!events || !events.length || !isMain) return;
+    // Deduplicate by year
+    const years = [...new Set(events.map(e => e.year))].filter(y => {
+        const x = xScale(y);
+        return x >= 0 && x <= xScale.range()[1];
+    });
+    years.forEach(y => {
+        const x = xScale(y);
+        g.append('line')
+            .attr('class', 'event-line')
+            .attr('x1', x).attr('x2', x)
+            .attr('y1', 0).attr('y2', height);
+        const evt = events.find(e => e.year === y);
+        g.append('text')
+            .attr('class', 'event-label')
+            .attr('x', x + 3).attr('y', 10)
+            .text(evt ? `${evt.event_type} ${y}` : y);
+    });
+}
+
+function fmtVal(value, indId) {
+    const meta = getIndicatorMeta(indId);
+    try {
+        return d3.format(meta.format)(value);
+    } catch { return String(Math.round(value * 100) / 100); }
+}
+
+function generateHeadline(indIds, countryCodes) {
+    const names = indIds.map(id => getIndicatorMeta(id).name);
+    const cNames = countryCodes.map(countryName);
+    if (names.length === 1 && cNames.length <= 3) {
+        return `${names[0]}: ${cNames.join(', ')}`;
+    } else if (names.length === 1) {
+        return `${names[0]} across ${cNames.length} countries`;
+    } else if (names.length === 2) {
+        return `${names[0]} vs ${names[1]}`;
+    }
+    return `${names.length} indicators across ${cNames.length} countries`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHART RENDERERS
+// ═══════════════════════════════════════════════════════════
+
+function renderSpaghetti(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const m = chartMargins(isMain);
+    const W = opts.width || 800;
+    const H = opts.height || 500;
+    const w = W - m.left - m.right;
+    const h = H - m.top - m.bottom;
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const indId = indIds[0];
+    const meta = getIndicatorMeta(indId);
+
+    addHeadline(svg, generateHeadline(indIds, countryCodes), W, isMain);
+    if (isMain) addSource(svg, indIds, W, H);
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+    const xScale = d3.scaleLinear()
+        .domain(d3.extent(data, d => d.year))
+        .range([0, w]);
+
+    const allVals = data.map(d => d[indId]).filter(v => v != null);
+    const yMin = meta.scale === 'log' ? Math.max(1, d3.min(allVals) * 0.8) : Math.min(0, d3.min(allVals) * 0.9);
+    const yMax = d3.max(allVals) * 1.1;
+    const yScale = (meta.scale === 'log' ? d3.scaleLog() : d3.scaleLinear())
+        .domain([yMin, yMax]).range([h, 0]).nice();
+
+    addGridlines(g, yScale, w);
+
+    // Axes
+    g.append('g').attr('class', 'axis')
+        .attr('transform', `translate(0,${h})`)
+        .call(d3.axisBottom(xScale).ticks(isMain ? 8 : 4).tickFormat(d3.format('d')).tickSize(0))
+        .select('.domain').remove();
+
+    if (isMain) {
+        g.append('g').attr('class', 'axis')
+            .call(d3.axisLeft(yScale).ticks(5).tickFormat(v => fmtVal(v, indId)).tickSize(0))
+            .select('.domain').remove();
+    }
+
+    const line = d3.line()
+        .defined(d => d[indId] != null)
+        .x(d => xScale(d.year))
+        .y(d => yScale(d[indId]));
+
+    const colors = assignColors(countryCodes);
+
+    // Draw lines per country
+    countryCodes.forEach(iso3 => {
+        const cData = data.filter(d => d.iso3 === iso3 && d[indId] != null);
+        if (!cData.length) return;
+
+        g.append('path')
+            .datum(cData)
+            .attr('fill', 'none')
+            .attr('stroke', colors[iso3])
+            .attr('stroke-width', isMain ? 2.5 : 1.5)
+            .attr('stroke-linejoin', 'round')
+            .attr('stroke-linecap', 'round')
+            .attr('d', line);
+
+        // End dot
+        const last = cData[cData.length - 1];
+        g.append('circle')
+            .attr('cx', xScale(last.year)).attr('cy', yScale(last[indId]))
+            .attr('r', isMain ? 4 : 2.5)
+            .attr('fill', colors[iso3]);
+
+        // Direct label
+        if (isMain) {
             g.append('text')
-                .attr('x', width / 2)
-                .attr('y', height + 35)
-                .attr('text-anchor', 'middle')
-                .attr('font-size', '12px')
-                .attr('fill', getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'))
-                .text(VARIABLES.find(v => v.id === xVarId)?.name || xVarId);
+                .attr('class', 'direct-label')
+                .attr('x', xScale(last.year) + 8)
+                .attr('y', yScale(last[indId]) + 4)
+                .attr('font-size', 11)
+                .attr('fill', colors[iso3])
+                .text(countryName(iso3));
+        }
+    });
 
-            g.append('g')
-                .call(d3.axisLeft(yScale))
-                .attr('color', getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'));
+    addEventAnnotations(g, events, xScale, h, isMain);
+}
 
+function renderSmallMultiples(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const W = opts.width || 800;
+    const H = opts.height || 500;
+    const indId = indIds[0];
+    const meta = getIndicatorMeta(indId);
+
+    const cols = isMain ? Math.min(4, Math.ceil(Math.sqrt(countryCodes.length))) : Math.min(3, countryCodes.length);
+    const rows = Math.ceil(countryCodes.length / cols);
+    const cellW = (W - 40) / cols;
+    const cellH = Math.min(isMain ? 140 : 60, (H - 60) / rows);
+    const totalH = rows * cellH + 60;
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${totalH}`);
+    addHeadline(svg, generateHeadline(indIds, countryCodes), W, isMain);
+    if (isMain) addSource(svg, indIds, W, totalH);
+
+    const allVals = data.map(d => d[indId]).filter(v => v != null);
+    const yDomain = [Math.min(0, d3.min(allVals) * 0.9), d3.max(allVals) * 1.1];
+    const xDomain = d3.extent(data, d => d.year);
+
+    countryCodes.forEach((iso3, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x0 = 20 + col * cellW + 10;
+        const y0 = (isMain ? 50 : 20) + row * cellH;
+        const pw = cellW - 30;
+        const ph = cellH - (isMain ? 30 : 16);
+
+        const g = svg.append('g').attr('transform', `translate(${x0},${y0})`);
+
+        const xScale = d3.scaleLinear().domain(xDomain).range([0, pw]);
+        const yScale = d3.scaleLinear().domain(yDomain).range([ph, 0]);
+
+        // Title
+        g.append('text')
+            .attr('font-family', 'Inter, sans-serif')
+            .attr('font-size', isMain ? 11 : 8)
+            .attr('font-weight', 600)
+            .attr('fill', '#2C4A6E')
+            .attr('y', -4)
+            .text(countryName(iso3));
+
+        // Gridline at zero if applicable
+        if (yDomain[0] < 0) {
+            g.append('line').attr('class', 'grid-line')
+                .attr('x1', 0).attr('x2', pw)
+                .attr('y1', yScale(0)).attr('y2', yScale(0));
+        }
+
+        const cData = data.filter(d => d.iso3 === iso3 && d[indId] != null);
+        const line = d3.line().x(d => xScale(d.year)).y(d => yScale(d[indId]));
+
+        g.append('path')
+            .datum(cData)
+            .attr('fill', 'none')
+            .attr('stroke', '#2C4A6E')
+            .attr('stroke-width', isMain ? 2 : 1.2)
+            .attr('d', line);
+
+        if (cData.length) {
+            const last = cData[cData.length - 1];
+            g.append('circle')
+                .attr('cx', xScale(last.year)).attr('cy', yScale(last[indId]))
+                .attr('r', isMain ? 3 : 2)
+                .attr('fill', '#2C4A6E');
+        }
+    });
+}
+
+function renderSlope(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const m = chartMargins(isMain);
+    const W = opts.width || 800;
+    const H = opts.height || 500;
+    const w = W - m.left - m.right;
+    const h = H - m.top - m.bottom;
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const indId = indIds[0];
+
+    addHeadline(svg, `Change in ${getIndicatorMeta(indId).name}, ${App.yearMin} to ${App.yearMax}`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, H);
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    const colors = assignColors(countryCodes);
+
+    const startData = {}, endData = {};
+    countryCodes.forEach(iso3 => {
+        const cData = data.filter(d => d.iso3 === iso3 && d[indId] != null).sort((a, b) => a.year - b.year);
+        if (cData.length >= 2) {
+            startData[iso3] = cData[0];
+            endData[iso3] = cData[cData.length - 1];
+        }
+    });
+
+    const allVals = [...Object.values(startData), ...Object.values(endData)].map(d => d[indId]);
+    const yScale = d3.scaleLinear().domain([d3.min(allVals) * 0.9, d3.max(allVals) * 1.1]).range([h, 0]).nice();
+
+    if (isMain) {
+        addGridlines(g, yScale, w);
+        g.append('text').attr('class', 'axis').attr('font-family', 'Inter').attr('font-size', 12)
+            .attr('x', 0).attr('y', -8).attr('fill', '#6B6560').text(App.yearMin);
+        g.append('text').attr('class', 'axis').attr('font-family', 'Inter').attr('font-size', 12)
+            .attr('x', w).attr('y', -8).attr('text-anchor', 'end').attr('fill', '#6B6560').text(App.yearMax);
+    }
+
+    Object.keys(startData).forEach(iso3 => {
+        const y1 = yScale(startData[iso3][indId]);
+        const y2 = yScale(endData[iso3][indId]);
+
+        g.append('line')
+            .attr('x1', 0).attr('y1', y1).attr('x2', w).attr('y2', y2)
+            .attr('stroke', colors[iso3]).attr('stroke-width', isMain ? 2.5 : 1.5);
+
+        g.append('circle').attr('cx', 0).attr('cy', y1).attr('r', isMain ? 4 : 2).attr('fill', colors[iso3]);
+        g.append('circle').attr('cx', w).attr('cy', y2).attr('r', isMain ? 4 : 2).attr('fill', colors[iso3]);
+
+        if (isMain) {
+            g.append('text').attr('class', 'direct-label')
+                .attr('x', w + 8).attr('y', y2 + 4)
+                .attr('font-size', 11).attr('fill', colors[iso3])
+                .text(countryName(iso3));
             g.append('text')
-                .attr('transform', 'rotate(-90)')
-                .attr('y', -45)
-                .attr('x', -height / 2)
-                .attr('text-anchor', 'middle')
-                .attr('font-size', '12px')
-                .attr('fill', getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'))
-                .text(VARIABLES.find(v => v.id === yVarId)?.name || yVarId);
+                .attr('x', -8).attr('y', y1 + 4)
+                .attr('text-anchor', 'end')
+                .attr('font-family', 'Inter').attr('font-size', 10).attr('fill', colors[iso3])
+                .text(fmtVal(startData[iso3][indId], indId));
         }
+    });
+}
 
-        // ═══════════════════════════════════════════════════════════
-        // DEMOCRACY HEATMAP
-        // ═══════════════════════════════════════════════════════════
+function renderScatter(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const m = chartMargins(isMain);
+    const W = opts.width || 800;
+    const H = opts.height || 500;
+    const w = W - m.left - m.right;
+    const h = H - m.top - m.bottom;
 
-        function updateHeatmap() {
-            const container = document.getElementById('heatmapContainer');
-            container.innerHTML = '';
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const xId = indIds[0], yId = indIds[1] || indIds[0];
+    const xMeta = getIndicatorMeta(xId), yMeta = getIndicatorMeta(yId);
 
-            const years = d3.range(1990, 2025, 2);
-            const cellSize = 28;
-            const labelWidth = 120;
+    addHeadline(svg, `${xMeta.name} vs ${yMeta.name}`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, H);
 
-            const theme = THEMES[state.theme];
-            const colorScale = d3.scaleLinear()
-                .domain([0, 0.25, 0.5, 0.75, 1])
-                .range([theme.heatmapRange[0], theme.heatmapRange[2], theme.heatmapRange[3], theme.heatmapRange[4], theme.heatmapRange[6]])
-                .clamp(true);
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    const colors = assignColors(countryCodes);
 
-            const sortedCountries = [...state.selectedCountries].sort((a, b) => {
-                const aVal = state.data[a][state.data[a].length - 1]['v2x_libdem'] || 0;
-                const bVal = state.data[b][state.data[b].length - 1]['v2x_libdem'] || 0;
-                return bVal - aVal;
-            });
-
-            const svg = d3.select(container).append('svg')
-                .attr('width', labelWidth + years.length * cellSize + 40)
-                .attr('height', sortedCountries.length * cellSize + 80)
-                .style('font-family', 'Georgia, serif');
-
-            // Year labels
-            svg.selectAll('.year-label')
-                .data(years)
-                .enter()
-                .append('text')
-                .attr('x', (d, i) => labelWidth + i * cellSize + cellSize / 2)
-                .attr('y', 20)
-                .attr('text-anchor', 'middle')
-                .attr('font-size', '9px')
-                .attr('fill', theme.textSecondary)
-                .text(d => d);
-
-            // Country rows
-            svg.selectAll('g.country')
-                .data(sortedCountries)
-                .enter()
-                .append('g')
-                .attr('class', 'country')
-                .each(function(country, ci) {
-                    const g = d3.select(this);
-
-                    // Country label
-                    g.append('text')
-                        .attr('x', labelWidth - 8)
-                        .attr('y', 35 + ci * cellSize + cellSize / 2 + 4)
-                        .attr('text-anchor', 'end')
-                        .attr('font-size', '11px')
-                        .attr('fill', theme.text)
-                        .attr('font-weight', '500')
-                        .text(COUNTRIES[country].name);
-
-                    // Cells
-                    g.selectAll('rect')
-                        .data(years)
-                        .enter()
-                        .append('rect')
-                        .attr('x', (d, i) => labelWidth + i * cellSize)
-                        .attr('y', 35 + ci * cellSize)
-                        .attr('width', cellSize - 2)
-                        .attr('height', cellSize - 2)
-                        .attr('rx', 3)
-                        .attr('fill', d => {
-                            const countryData = state.data[country].find(r => r.year === d);
-                            return colorScale(countryData?.['v2x_libdem'] || 0);
-                        });
-
-                    // Cell values
-                    g.selectAll('text.cell-value')
-                        .data(years)
-                        .enter()
-                        .append('text')
-                        .attr('class', 'cell-value')
-                        .attr('x', (d, i) => labelWidth + i * cellSize + (cellSize - 2) / 2)
-                        .attr('y', 35 + ci * cellSize + (cellSize - 2) / 2 + 4)
-                        .attr('text-anchor', 'middle')
-                        .attr('font-size', '8px')
-                        .attr('fill', d => {
-                            const countryData = state.data[country].find(r => r.year === d);
-                            const val = countryData?.['v2x_libdem'] || 0;
-                            return val > 0.5 ? theme.text : '#FFF';
-                        })
-                        .attr('font-weight', '600')
-                        .text(d => {
-                            const countryData = state.data[country].find(r => r.year === d);
-                            return (countryData?.['v2x_libdem'] || 0).toFixed(2);
-                        });
-                });
-
-            // Legend
-            const legend = svg.append('g')
-                .attr('transform', `translate(${labelWidth}, ${sortedCountries.length * cellSize + 45})`);
-
-            legend.append('text')
-                .attr('font-size', '9px')
-                .attr('fill', theme.textSecondary)
-                .text('Autocratic');
-
-            [0, 0.25, 0.5, 0.75, 1].forEach((v, i) => {
-                legend.append('rect')
-                    .attr('x', 60 + i * 20)
-                    .attr('y', -8)
-                    .attr('width', 18)
-                    .attr('height', 12)
-                    .attr('fill', colorScale(v))
-                    .attr('rx', 2);
-            });
-
-            legend.append('text')
-                .attr('x', 165)
-                .attr('font-size', '9px')
-                .attr('fill', theme.textSecondary)
-                .text('Liberal');
+    // Use latest year with data for each country
+    const points = [];
+    countryCodes.forEach(iso3 => {
+        const cData = data.filter(d => d.iso3 === iso3 && d[xId] != null && d[yId] != null);
+        if (cData.length) {
+            const last = cData[cData.length - 1];
+            points.push({ iso3, x: last[xId], y: last[yId], year: last.year });
         }
+    });
 
-        // ═══════════════════════════════════════════════════════════
-        // CONSTITUTIONAL TIMELINE
-        // ═══════════════════════════════════════════════════════════
+    const xScale = d3.scaleLinear().domain(d3.extent(points, d => d.x)).range([0, w]).nice();
+    const yScale = d3.scaleLinear().domain(d3.extent(points, d => d.y)).range([h, 0]).nice();
 
-        function updateTimeline() {
-            const country = document.getElementById('timelineCountry').value;
-            const amendments = CONSTITUTIONAL_AMENDMENTS[country] || [];
-            const panel = document.getElementById('timelinePanel');
+    addGridlines(g, yScale, w);
 
-            panel.innerHTML = '';
-            const categoryColors = {
-                rights: '#2E7D32',
-                economic: '#F57C00',
-                structural: '#6A1B9A',
-                social: '#0D47A1'
-            };
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`)
+        .call(d3.axisBottom(xScale).ticks(isMain ? 6 : 3).tickSize(0))
+        .select('.domain').remove();
 
-            amendments.forEach((amendment, i) => {
-                const item = document.createElement('div');
-                item.className = 'amendment-item';
-                item.style.borderLeftColor = categoryColors[amendment.category] || getComputedStyle(document.documentElement).getPropertyValue('--border');
-                item.style.setProperty('--dot-color', categoryColors[amendment.category]);
+    if (isMain) {
+        g.append('g').attr('class', 'axis')
+            .call(d3.axisLeft(yScale).ticks(5).tickSize(0))
+            .select('.domain').remove();
 
-                item.innerHTML = `
-                    <span class="amendment-year">${amendment.year}</span>
-                    <span class="amendment-dot" style="background: ${categoryColors[amendment.category]}"></span>
-                    <div class="amendment-content">
-                        <p>${amendment.title}</p>
-                        <span class="amendment-tag" style="background: ${categoryColors[amendment.category]}22; color: ${categoryColors[amendment.category]}">${amendment.category}</span>
-                    </div>
-                `;
-                panel.appendChild(item);
-            });
+        // Axis labels
+        g.append('text').attr('font-family', 'Inter').attr('font-size', 11).attr('fill', '#6B6560')
+            .attr('x', w / 2).attr('y', h + 32).attr('text-anchor', 'middle').text(xMeta.name);
+        g.append('text').attr('font-family', 'Inter').attr('font-size', 11).attr('fill', '#6B6560')
+            .attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -44).attr('text-anchor', 'middle').text(yMeta.name);
+    }
+
+    points.forEach(p => {
+        g.append('circle')
+            .attr('cx', xScale(p.x)).attr('cy', yScale(p.y))
+            .attr('r', isMain ? 6 : 3)
+            .attr('fill', colors[p.iso3]).attr('opacity', 0.85);
+
+        if (isMain) {
+            g.append('text').attr('class', 'direct-label')
+                .attr('x', xScale(p.x) + 9).attr('y', yScale(p.y) + 4)
+                .attr('font-size', 10).attr('fill', colors[p.iso3])
+                .text(countryName(p.iso3));
         }
+    });
+}
 
-        // ═══════════════════════════════════════════════════════════
-        // CONSTITUTIONAL TEXTS
-        // ═══════════════════════════════════════════════════════════
+function renderRankedBar(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const m = isMain ? { top: 50, right: 80, bottom: 40, left: 120 } : { top: 16, right: 30, bottom: 16, left: 50 };
+    const W = opts.width || 800;
+    const indId = indIds[0];
 
-        function updateTexts() {
-            const country = document.getElementById('textsCountry').value;
-            const text = CONSTITUTION_TEXTS[country];
-            const panel = document.getElementById('textsPanel');
-
-            if (!text) {
-                panel.innerHTML = '<p style="color: var(--text-secondary)">Text not available</p>';
-                return;
-            }
-
-            panel.innerHTML = `
-                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; border-bottom: 2px solid var(--accent); padding-bottom: 8px;">${text.title}</h3>
-                <div class="constitution-preamble">
-                    <p>${text.preamble}</p>
-                </div>
-                ${text.sections.map(s => `
-                    <div class="constitution-section">
-                        <span class="constitution-section-title">${s.title}</span>
-                        <p class="constitution-section-text">${s.text}</p>
-                    </div>
-                `).join('')}
-            `;
+    // Get latest value per country
+    const values = [];
+    countryCodes.forEach(iso3 => {
+        const cData = data.filter(d => d.iso3 === iso3 && d[indId] != null);
+        if (cData.length) {
+            const last = cData[cData.length - 1];
+            values.push({ iso3, value: last[indId], year: last.year });
         }
+    });
+    values.sort((a, b) => b.value - a.value);
 
-        // ═══════════════════════════════════════════════════════════
-        // THEME SWITCHING
-        // ═══════════════════════════════════════════════════════════
+    const barH = isMain ? 28 : 12;
+    const gap = isMain ? 4 : 2;
+    const H = m.top + m.bottom + values.length * (barH + gap);
+    const w = W - m.left - m.right;
 
-        function switchTheme(themeName) {
-            state.theme = themeName;
-            document.body.className = 'theme-' + themeName;
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${Math.max(H, opts.height || 200)}`);
+    addHeadline(svg, `${getIndicatorMeta(indId).name}, latest year`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, Math.max(H, opts.height));
 
-            // Update button states
-            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    const xScale = d3.scaleLinear().domain([0, d3.max(values, d => d.value) * 1.1]).range([0, w]);
 
-            // Update charts
-            if (state.activeTab === 'explorer') updateChart();
-            else if (state.activeTab === 'scatter') updateScatter();
-            else if (state.activeTab === 'heatmap') updateHeatmap();
+    values.forEach((d, i) => {
+        const y = i * (barH + gap);
+        g.append('rect')
+            .attr('x', 0).attr('y', y).attr('width', xScale(d.value)).attr('height', barH)
+            .attr('fill', i === 0 ? '#B8924A' : '#2C4A6E')
+            .attr('rx', 2);
+
+        g.append('text')
+            .attr('x', -6).attr('y', y + barH / 2 + (isMain ? 4 : 3))
+            .attr('text-anchor', 'end')
+            .attr('font-family', 'Inter').attr('font-size', isMain ? 11 : 7).attr('fill', '#1A1A2E')
+            .text(countryName(d.iso3));
+
+        if (isMain) {
+            g.append('text')
+                .attr('x', xScale(d.value) + 6).attr('y', y + barH / 2 + 4)
+                .attr('font-family', 'Inter').attr('font-size', 10).attr('fill', '#6B6560')
+                .text(fmtVal(d.value, indId));
         }
+    });
+}
 
-        // ═══════════════════════════════════════════════════════════
-        // INITIALIZATION
-        // ═══════════════════════════════════════════════════════════
+function renderDualAxis(container, data, indIds, countryCodes, events, opts) {
+    if (indIds.length < 2) return renderSpaghetti(container, data, indIds, countryCodes, events, opts);
 
-        function init() {
-            initializeData();
-            renderVariableChips();
-            renderCountryTags();
-            updateChart();
+    const isMain = opts.isMain;
+    const m = isMain ? { top: 50, right: 80, bottom: 40, left: 60 } : { top: 20, right: 30, bottom: 24, left: 30 };
+    const W = opts.width || 800;
+    const H = opts.height || 500;
+    const w = W - m.left - m.right;
+    const h = H - m.top - m.bottom;
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const ind1 = indIds[0], ind2 = indIds[1];
+
+    addHeadline(svg, `${getIndicatorMeta(ind1).name} & ${getIndicatorMeta(ind2).name}`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, H);
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+    const xScale = d3.scaleLinear().domain(d3.extent(data, d => d.year)).range([0, w]);
+    const vals1 = data.map(d => d[ind1]).filter(v => v != null);
+    const vals2 = data.map(d => d[ind2]).filter(v => v != null);
+    const yScale1 = d3.scaleLinear().domain([d3.min(vals1) * 0.9, d3.max(vals1) * 1.1]).range([h, 0]).nice();
+    const yScale2 = d3.scaleLinear().domain([d3.min(vals2) * 0.9, d3.max(vals2) * 1.1]).range([h, 0]).nice();
+
+    addGridlines(g, yScale1, w);
+
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`)
+        .call(d3.axisBottom(xScale).ticks(isMain ? 8 : 4).tickFormat(d3.format('d')).tickSize(0))
+        .select('.domain').remove();
+
+    if (isMain) {
+        g.append('g').attr('class', 'axis')
+            .call(d3.axisLeft(yScale1).ticks(5).tickSize(0))
+            .selectAll('text').attr('fill', '#2C4A6E');
+        g.append('g').attr('class', 'axis').attr('transform', `translate(${w},0)`)
+            .call(d3.axisRight(yScale2).ticks(5).tickSize(0))
+            .selectAll('text').attr('fill', '#B8924A');
+    }
+
+    countryCodes.forEach((iso3, ci) => {
+        const cData = data.filter(d => d.iso3 === iso3);
+
+        const line1 = d3.line().defined(d => d[ind1] != null).x(d => xScale(d.year)).y(d => yScale1(d[ind1]));
+        const line2 = d3.line().defined(d => d[ind2] != null).x(d => xScale(d.year)).y(d => yScale2(d[ind2]));
+
+        g.append('path').datum(cData)
+            .attr('fill', 'none').attr('stroke', '#2C4A6E').attr('stroke-width', isMain ? 2 : 1.2)
+            .attr('stroke-opacity', countryCodes.length > 1 ? 0.5 + 0.5 / (ci + 1) : 1)
+            .attr('d', line1);
+
+        g.append('path').datum(cData)
+            .attr('fill', 'none').attr('stroke', '#B8924A').attr('stroke-width', isMain ? 2 : 1.2)
+            .attr('stroke-dasharray', '6 3')
+            .attr('stroke-opacity', countryCodes.length > 1 ? 0.5 + 0.5 / (ci + 1) : 1)
+            .attr('d', line2);
+    });
+}
+
+function renderDivergingBar(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const m = isMain ? { top: 50, right: 60, bottom: 40, left: 120 } : { top: 16, right: 20, bottom: 16, left: 50 };
+    const W = opts.width || 800;
+    const indId = indIds[0];
+
+    const changes = [];
+    countryCodes.forEach(iso3 => {
+        const cData = data.filter(d => d.iso3 === iso3 && d[indId] != null).sort((a, b) => a.year - b.year);
+        if (cData.length >= 2) {
+            const first = cData[0][indId], last = cData[cData.length - 1][indId];
+            changes.push({ iso3, change: last - first, pct: first ? ((last - first) / Math.abs(first)) * 100 : 0 });
         }
+    });
+    changes.sort((a, b) => b.change - a.change);
 
-        // Run on load
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', init);
-        } else {
-            init();
+    const barH = isMain ? 24 : 10;
+    const gap = isMain ? 4 : 2;
+    const H = m.top + m.bottom + changes.length * (barH + gap);
+    const w = W - m.left - m.right;
+    const maxAbs = d3.max(changes, d => Math.abs(d.change));
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${Math.max(H, opts.height || 200)}`);
+    addHeadline(svg, `Change in ${getIndicatorMeta(indId).name}`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, Math.max(H, opts.height));
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    const xScale = d3.scaleLinear().domain([-maxAbs * 1.1, maxAbs * 1.1]).range([0, w]);
+    const center = xScale(0);
+
+    changes.forEach((d, i) => {
+        const y = i * (barH + gap);
+        const barStart = d.change >= 0 ? center : xScale(d.change);
+        const barWidth = Math.abs(xScale(d.change) - center);
+
+        g.append('rect')
+            .attr('x', barStart).attr('y', y).attr('width', barWidth).attr('height', barH)
+            .attr('fill', d.change >= 0 ? '#3E7A5E' : '#A63D40').attr('rx', 2);
+
+        g.append('text')
+            .attr('x', -6).attr('y', y + barH / 2 + (isMain ? 4 : 3))
+            .attr('text-anchor', 'end')
+            .attr('font-family', 'Inter').attr('font-size', isMain ? 11 : 7).attr('fill', '#1A1A2E')
+            .text(countryName(d.iso3));
+    });
+
+    // Center line
+    g.append('line')
+        .attr('x1', center).attr('x2', center).attr('y1', -5).attr('y2', changes.length * (barH + gap))
+        .attr('stroke', '#1A1A2E').attr('stroke-width', 1);
+}
+
+function renderLollipop(container, data, indIds, countryCodes, events, opts) {
+    const isMain = opts.isMain;
+    const m = isMain ? { top: 50, right: 80, bottom: 40, left: 120 } : { top: 16, right: 30, bottom: 16, left: 50 };
+    const W = opts.width || 800;
+    const indId = indIds[0];
+
+    const values = [];
+    countryCodes.forEach(iso3 => {
+        const cData = data.filter(d => d.iso3 === iso3 && d[indId] != null);
+        if (cData.length) {
+            const last = cData[cData.length - 1];
+            values.push({ iso3, value: last[indId] });
         }
-    </script>
+    });
+    values.sort((a, b) => b.value - a.value);
+
+    const rowH = isMain ? 28 : 12;
+    const H = m.top + m.bottom + values.length * rowH;
+    const w = W - m.left - m.right;
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${Math.max(H, opts.height || 200)}`);
+    addHeadline(svg, `${getIndicatorMeta(indId).name}, latest year`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, Math.max(H, opts.height));
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    const xScale = d3.scaleLinear().domain([0, d3.max(values, d => d.value) * 1.1]).range([0, w]);
+
+    values.forEach((d, i) => {
+        const y = i * rowH + rowH / 2;
+
+        g.append('line')
+            .attr('x1', 0).attr('x2', xScale(d.value)).attr('y1', y).attr('y2', y)
+            .attr('stroke', CONTEXT_COLOR).attr('stroke-width', 1);
+
+        g.append('circle')
+            .attr('cx', xScale(d.value)).attr('cy', y).attr('r', isMain ? 5 : 3)
+            .attr('fill', '#2C4A6E');
+
+        g.append('text')
+            .attr('x', -6).attr('y', y + (isMain ? 4 : 3))
+            .attr('text-anchor', 'end')
+            .attr('font-family', 'Inter').attr('font-size', isMain ? 11 : 7).attr('fill', '#1A1A2E')
+            .text(countryName(d.iso3));
+
+        if (isMain) {
+            g.append('text')
+                .attr('x', xScale(d.value) + 8).attr('y', y + 4)
+                .attr('font-family', 'Inter').attr('font-size', 10).attr('fill', '#6B6560')
+                .text(fmtVal(d.value, indId));
+        }
+    });
+}
+
+function renderConnectedScatter(container, data, indIds, countryCodes, events, opts) {
+    if (indIds.length < 2) return renderScatter(container, data, indIds, countryCodes, events, opts);
+
+    const isMain = opts.isMain;
+    const m = chartMargins(isMain);
+    const W = opts.width || 800;
+    const H = opts.height || 500;
+    const w = W - m.left - m.right;
+    const h = H - m.top - m.bottom;
+
+    const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    const xId = indIds[0], yId = indIds[1];
+    const xMeta = getIndicatorMeta(xId), yMeta = getIndicatorMeta(yId);
+
+    addHeadline(svg, `${xMeta.name} vs ${yMeta.name} over time`, W, isMain);
+    if (isMain) addSource(svg, indIds, W, H);
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    const colors = assignColors(countryCodes);
+
+    const validData = data.filter(d => d[xId] != null && d[yId] != null);
+    const xScale = d3.scaleLinear().domain(d3.extent(validData, d => d[xId])).range([0, w]).nice();
+    const yScale = d3.scaleLinear().domain(d3.extent(validData, d => d[yId])).range([h, 0]).nice();
+
+    addGridlines(g, yScale, w);
+
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`)
+        .call(d3.axisBottom(xScale).ticks(isMain ? 6 : 3).tickSize(0)).select('.domain').remove();
+    if (isMain) {
+        g.append('g').attr('class', 'axis')
+            .call(d3.axisLeft(yScale).ticks(5).tickSize(0)).select('.domain').remove();
+    }
+
+    countryCodes.forEach(iso3 => {
+        const cData = validData.filter(d => d.iso3 === iso3).sort((a, b) => a.year - b.year);
+        if (cData.length < 2) return;
+
+        const pathLine = d3.line().x(d => xScale(d[xId])).y(d => yScale(d[yId]));
+
+        g.append('path').datum(cData)
+            .attr('fill', 'none').attr('stroke', colors[iso3]).attr('stroke-width', isMain ? 1.5 : 1).attr('d', pathLine);
+
+        // Start and end dots
+        const first = cData[0], last = cData[cData.length - 1];
+        g.append('circle').attr('cx', xScale(first[xId])).attr('cy', yScale(first[yId]))
+            .attr('r', isMain ? 3 : 2).attr('fill', colors[iso3]).attr('opacity', 0.5);
+        g.append('circle').attr('cx', xScale(last[xId])).attr('cy', yScale(last[yId]))
+            .attr('r', isMain ? 5 : 3).attr('fill', colors[iso3]);
+
+        if (isMain) {
+            g.append('text').attr('class', 'direct-label')
+                .attr('x', xScale(last[xId]) + 8).attr('y', yScale(last[yId]) + 4)
+                .attr('font-size', 10).attr('fill', colors[iso3])
+                .text(countryName(iso3));
+        }
+    });
+}
+
+// ── Renderer Registry ──
+const RENDERERS = {
+    spaghetti: renderSpaghetti,
+    small_multiples: renderSmallMultiples,
+    slope: renderSlope,
+    scatter: renderScatter,
+    ranked_bar: renderRankedBar,
+    dual_axis: renderDualAxis,
+    diverging_bar: renderDivergingBar,
+    lollipop: renderLollipop,
+    connected_scatter: renderConnectedScatter,
+};
+
+// ═══════════════════════════════════════════════════════════
+// RENDER ORCHESTRATOR
+// ═══════════════════════════════════════════════════════════
+
+function renderCharts() {
+    const indIds = [...App.selectedIndicators];
+    const countryCodes = [...App.selectedCountries];
+    const events = App.currentEvents || [];
+    const data = App.currentData || [];
+
+    if (!data.length) { showEmptyState(); return; }
+
+    const { primary, alts } = selectChartTypes(indIds.length, countryCodes.length, events.length > 0);
+    App.mainChartType = primary;
+
+    // Main chart
+    const mainContainer = document.getElementById('main-chart-container');
+    mainContainer.innerHTML = '';
+    const mainW = mainContainer.clientWidth;
+    RENDERERS[primary](mainContainer, data, indIds, countryCodes, events, { width: mainW, height: 500, isMain: true });
+
+    // Alt chart strip
+    const strip = document.getElementById('alt-charts-strip');
+    strip.innerHTML = '';
+    alts.forEach(chartType => {
+        if (!RENDERERS[chartType]) return;
+        const card = document.createElement('div');
+        card.className = 'alt-card' + (chartType === App.mainChartType ? ' active' : '');
+        const chartDiv = document.createElement('div');
+        card.appendChild(chartDiv);
+        const label = document.createElement('div');
+        label.className = 'alt-card-label';
+        label.textContent = CHART_NAMES[chartType] || chartType;
+        card.appendChild(label);
+
+        RENDERERS[chartType](chartDiv, data, indIds, countryCodes, events, { width: 280, height: 180, isMain: false });
+
+        card.onclick = () => {
+            App.mainChartType = chartType;
+            mainContainer.innerHTML = '';
+            RENDERERS[chartType](mainContainer, data, indIds, countryCodes, events, { width: mainW, height: 500, isMain: true });
+            strip.querySelectorAll('.alt-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        };
+        strip.appendChild(card);
+    });
+}
+
+// Resize handler
+window.addEventListener('resize', () => {
+    if (App.currentData && App.currentData.length) renderCharts();
+});
+</script>
 </body>
 </html>

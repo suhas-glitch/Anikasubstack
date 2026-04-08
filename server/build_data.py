@@ -163,42 +163,42 @@ COUNTRY_META = {
 # 1. WORLD BANK DATA
 # ═══════════════════════════════════════════════════════════
 
-# ~25 expanded indicators
+# ~25 expanded indicators with display metadata
 WB_INDICATORS = {
     # Core economic
-    "NY.GDP.PCAP.CD": {"name": "GDP per Capita (current US$)", "cat": "Output"},
-    "NY.GDP.PCAP.PP.CD": {"name": "GDP per Capita (PPP)", "cat": "Output"},
-    "NY.GDP.MKTP.KD.ZG": {"name": "GDP Growth (annual %)", "cat": "Output"},
-    "SI.POV.GINI": {"name": "Gini Coefficient", "cat": "Inequality"},
+    "NY.GDP.PCAP.CD":       {"name": "GDP per Capita",             "cat": "Output",       "unit": "current US$",  "format": "$,.0f",  "scale": "log",    "sidebar_cat": "economic"},
+    "NY.GDP.PCAP.PP.CD":    {"name": "GDP per Capita (PPP)",       "cat": "Output",       "unit": "intl $",       "format": "$,.0f",  "scale": "log",    "sidebar_cat": "economic"},
+    "NY.GDP.MKTP.KD.ZG":    {"name": "GDP Growth",                 "cat": "Output",       "unit": "annual %",     "format": "+.1f",   "scale": "linear", "sidebar_cat": "economic"},
+    "SI.POV.GINI":          {"name": "Gini Index",                  "cat": "Inequality",   "unit": "index",        "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
     # Expenditure decomposition
-    "NE.CON.PRVT.ZS": {"name": "Household Consumption (% of GDP)", "cat": "Demand"},
-    "NE.GDI.TOTL.ZS": {"name": "Gross Capital Formation (% of GDP)", "cat": "Investment"},
-    "NE.EXP.GNFS.ZS": {"name": "Exports of Goods & Services (% of GDP)", "cat": "Trade"},
-    "NE.IMP.GNFS.ZS": {"name": "Imports of Goods & Services (% of GDP)", "cat": "Trade"},
-    "NE.CON.GOVT.ZS": {"name": "Government Consumption (% of GDP)", "cat": "Fiscal"},
+    "NE.CON.PRVT.ZS":       {"name": "Household Consumption",      "cat": "Demand",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
+    "NE.GDI.TOTL.ZS":       {"name": "Gross Capital Formation",    "cat": "Investment",   "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
+    "NE.EXP.GNFS.ZS":       {"name": "Exports",                    "cat": "Trade",        "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
+    "NE.IMP.GNFS.ZS":       {"name": "Imports",                    "cat": "Trade",        "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
+    "NE.CON.GOVT.ZS":       {"name": "Government Consumption",     "cat": "Fiscal",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
     # Fiscal
-    "GC.TAX.TOTL.GD.ZS": {"name": "Tax Revenue (% of GDP)", "cat": "Fiscal"},
-    "GC.XPN.TOTL.GD.ZS": {"name": "Government Expenditure (% of GDP)", "cat": "Fiscal"},
-    "GC.DOD.TOTL.GD.ZS": {"name": "Central Govt Debt (% of GDP)", "cat": "Fiscal"},
+    "GC.TAX.TOTL.GD.ZS":    {"name": "Tax Revenue",                "cat": "Fiscal",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
+    "GC.XPN.TOTL.GD.ZS":    {"name": "Government Expenditure",     "cat": "Fiscal",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
+    "GC.DOD.TOTL.GD.ZS":    {"name": "Central Govt Debt",          "cat": "Fiscal",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "economic"},
     # Labor & productivity
-    "SL.GDP.PCAP.EM.KD": {"name": "GDP per Person Employed (constant PPP $)", "cat": "Productivity"},
-    "SL.UEM.TOTL.ZS": {"name": "Unemployment Rate (%)", "cat": "Labor"},
-    "SL.TLF.ACTI.ZS": {"name": "Labor Force Participation (%)", "cat": "Labor"},
+    "SL.GDP.PCAP.EM.KD":    {"name": "GDP per Person Employed",    "cat": "Productivity", "unit": "constant PPP $","format": "$,.0f", "scale": "linear", "sidebar_cat": "economic"},
+    "SL.UEM.TOTL.ZS":       {"name": "Unemployment Rate",          "cat": "Labor",        "unit": "%",            "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
+    "SL.TLF.ACTI.ZS":       {"name": "Labor Force Participation",  "cat": "Labor",        "unit": "%",            "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
     # Prices & money
-    "FP.CPI.TOTL.ZG": {"name": "Inflation, Consumer Prices (annual %)", "cat": "Prices"},
+    "FP.CPI.TOTL.ZG":       {"name": "Inflation (CPI)",            "cat": "Prices",       "unit": "annual %",     "format": "+.1f",   "scale": "linear", "sidebar_cat": "economic"},
     # Trade & investment
-    "BN.CAB.XOKA.GD.ZS": {"name": "Current Account Balance (% of GDP)", "cat": "Trade"},
-    "BX.KLT.DINV.WD.GD.ZS": {"name": "Foreign Direct Investment (% of GDP)", "cat": "Investment"},
+    "BN.CAB.XOKA.GD.ZS":    {"name": "Current Account Balance",    "cat": "Trade",        "unit": "% of GDP",     "format": "+.1f",   "scale": "linear", "sidebar_cat": "economic"},
+    "BX.KLT.DINV.WD.GD.ZS": {"name": "Foreign Direct Investment",  "cat": "Investment",   "unit": "% of GDP",     "format": ".2f",    "scale": "linear", "sidebar_cat": "economic"},
     # Social
-    "SP.DYN.LE00.IN": {"name": "Life Expectancy at Birth", "cat": "Social"},
-    "SE.XPD.TOTL.GD.ZS": {"name": "Education Spending (% of GDP)", "cat": "Social"},
-    "SH.XPD.CHEX.GD.ZS": {"name": "Health Expenditure (% of GDP)", "cat": "Social"},
-    "MS.MIL.XPND.GD.ZS": {"name": "Military Expenditure (% of GDP)", "cat": "Security"},
+    "SP.DYN.LE00.IN":       {"name": "Life Expectancy",            "cat": "Social",       "unit": "years",        "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
+    "SE.XPD.TOTL.GD.ZS":    {"name": "Education Spending",         "cat": "Social",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
+    "SH.XPD.CHEX.GD.ZS":    {"name": "Health Expenditure",         "cat": "Social",       "unit": "% of GDP",     "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
+    "MS.MIL.XPND.GD.ZS":    {"name": "Military Expenditure",       "cat": "Security",     "unit": "% of GDP",     "format": ".2f",    "scale": "linear", "sidebar_cat": "social"},
     # Population
-    "SP.POP.TOTL": {"name": "Total Population", "cat": "Demographics"},
-    "SP.URB.TOTL.IN.ZS": {"name": "Urban Population (%)", "cat": "Demographics"},
+    "SP.POP.TOTL":           {"name": "Total Population",           "cat": "Demographics", "unit": "people",       "format": ",.0f",   "scale": "log",    "sidebar_cat": "social"},
+    "SP.URB.TOTL.IN.ZS":    {"name": "Urban Population",           "cat": "Demographics", "unit": "%",            "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
     # Technology
-    "IT.NET.USER.ZS": {"name": "Internet Users (% of population)", "cat": "Technology"},
+    "IT.NET.USER.ZS":        {"name": "Internet Users",             "cat": "Technology",   "unit": "% of pop.",    "format": ".1f",    "scale": "linear", "sidebar_cat": "social"},
 }
 
 
@@ -268,28 +268,28 @@ def fetch_world_bank(skip=False):
 # 2. V-DEM DATA
 # ═══════════════════════════════════════════════════════════
 
-# Key V-Dem indices we want to extract
+# Key V-Dem indices we want to extract — all 0-1 scale, governance sidebar
 VDEM_KEY_VARS = {
-    "v2x_libdem": {"name": "Liberal Democracy Index", "cat": "Governance"},
-    "v2x_polyarchy": {"name": "Electoral Democracy Index", "cat": "Governance"},
-    "v2x_partipdem": {"name": "Participatory Democracy Index", "cat": "Governance"},
-    "v2x_delibdem": {"name": "Deliberative Democracy Index", "cat": "Governance"},
-    "v2x_egaldem": {"name": "Egalitarian Democracy Index", "cat": "Governance"},
-    "v2x_liberal": {"name": "Liberal Component Index", "cat": "Governance"},
-    "v2x_rule": {"name": "Rule of Law Index", "cat": "Governance"},
-    "v2x_jucon": {"name": "Judicial Constraints on Executive", "cat": "Governance"},
-    "v2x_corr": {"name": "Political Corruption Index", "cat": "Governance"},
-    "v2x_freexp_altinf": {"name": "Freedom of Expression Index", "cat": "Governance"},
-    "v2x_frassoc_thick": {"name": "Freedom of Association Index", "cat": "Governance"},
-    "v2x_suffr": {"name": "Suffrage Extent", "cat": "Governance"},
-    "v2x_elecoff": {"name": "Elected Officials Index", "cat": "Governance"},
-    "v2x_civlib": {"name": "Civil Liberties Index", "cat": "Governance"},
-    "v2x_clphy": {"name": "Physical Violence Index", "cat": "Governance"},
-    "v2x_clpol": {"name": "Political Civil Liberties", "cat": "Governance"},
-    "v2xcl_rol": {"name": "Rigorous & Impartial Public Admin", "cat": "Governance"},
-    "v2x_genpp": {"name": "Women Political Participation", "cat": "Governance"},
-    "v2xps_party": {"name": "Party Institutionalization Index", "cat": "Governance"},
-    "v2x_neopat": {"name": "Neopatrimonialism Index", "cat": "Governance"},
+    "v2x_libdem":        {"name": "Liberal Democracy Index",          "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_polyarchy":     {"name": "Electoral Democracy Index",        "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_partipdem":     {"name": "Participatory Democracy Index",    "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_delibdem":      {"name": "Deliberative Democracy Index",     "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_egaldem":       {"name": "Egalitarian Democracy Index",      "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_liberal":       {"name": "Liberal Component Index",          "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_rule":          {"name": "Rule of Law",                      "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_jucon":         {"name": "Judicial Constraints on Executive","cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_corr":          {"name": "Political Corruption Index",       "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_freexp_altinf": {"name": "Freedom of Expression",            "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_frassoc_thick": {"name": "Freedom of Association",            "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_suffr":         {"name": "Suffrage Extent",                  "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_elecoff":       {"name": "Elected Officials Index",          "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_civlib":        {"name": "Civil Liberties Index",            "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_clphy":         {"name": "Physical Violence Index",          "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_clpol":         {"name": "Political Civil Liberties",        "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2xcl_rol":         {"name": "Rigorous & Impartial Public Admin","cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_genpp":         {"name": "Women Political Participation",    "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2xps_party":       {"name": "Party Institutionalization",       "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
+    "v2x_neopat":        {"name": "Neopatrimonialism Index",          "cat": "Governance", "unit": "0–1", "format": ".2f", "scale": "linear", "sidebar_cat": "governance"},
 }
 
 
@@ -466,102 +466,172 @@ def process_ccp():
 
 
 # ═══════════════════════════════════════════════════════════
-# 4. UNIFIED SEARCH INDEX
+# 4. VARIABLE REGISTRY (replaces old search index for frontend)
 # ═══════════════════════════════════════════════════════════
 
-def build_search_index():
-    """Build a unified search index across all datasets."""
-    print("  [Search Index] Building...")
+def build_variable_registry():
+    """Build enriched variable registry with live stats from parquet data.
 
-    index = []
+    Queries wb_data.parquet and vdem_data.parquet to get per-indicator
+    year_min, year_max, and country_count. Merges with display metadata.
+    Writes data/variable_registry.json (used by the frontend).
+    """
+    print("  [Variable Registry] Building...")
+
+    con = duckdb.connect()
+    registry = []
 
     # World Bank indicators
-    for code, meta in WB_INDICATORS.items():
-        index.append({
-            "id": code,
-            "name": meta["name"],
-            "category": meta["cat"],
-            "source": "World Bank",
-            "dataset": "wb",
-        })
+    wb_path = DATA_DIR / "wb_data.parquet"
+    if wb_path.exists():
+        con.execute(f"CREATE VIEW wb AS SELECT * FROM read_parquet('{wb_path}')")
+        for code, meta in WB_INDICATORS.items():
+            try:
+                row = con.execute(f"""
+                    SELECT MIN(year), MAX(year), COUNT(DISTINCT iso3)
+                    FROM wb WHERE indicator = '{code}'
+                """).fetchone()
+                year_min, year_max, country_count = row if row[0] else (None, None, 0)
+            except Exception:
+                year_min, year_max, country_count = None, None, 0
 
-    # V-Dem key variables
-    for code, meta in VDEM_KEY_VARS.items():
-        index.append({
-            "id": code,
-            "name": meta["name"],
-            "category": meta["cat"],
-            "source": "V-Dem v16",
-            "dataset": "vdem",
-        })
-
-    # V-Dem additional columns (from file if available)
-    vdem_cols_file = DATA_DIR / "vdem_columns.json"
-    if vdem_cols_file.exists():
-        with open(vdem_cols_file) as f:
-            extra_cols = json.load(f)
-        # Add any not already in key vars
-        existing = {v["id"] for v in index}
-        for col in extra_cols:
-            if col["id"] not in existing:
-                index.append({
-                    "id": col["id"],
-                    "name": col["id"],  # Will be enriched from codebook later
-                    "category": "Governance",
-                    "source": "V-Dem v16",
-                    "dataset": "vdem",
-                })
-
-    # CCP characteristic columns (from file if available)
-    ccp_cols_file = DATA_DIR / "ccp_columns.json"
-    if ccp_cols_file.exists():
-        with open(ccp_cols_file) as f:
-            ccp_cols = json.load(f)
-        for col in ccp_cols:
-            index.append({
-                "id": col["id"],
-                "name": col["id"],  # Raw column name
-                "category": "Constitutional",
-                "source": "CCP v5",
-                "dataset": "ccp_char",
+            registry.append({
+                "id": code,
+                "name": meta["name"],
+                "unit": meta["unit"],
+                "format": meta["format"],
+                "scale": meta["scale"],
+                "sidebar_cat": meta["sidebar_cat"],
+                "sub_cat": meta["cat"],
+                "source": "World Bank",
+                "dataset": "wb",
+                "year_min": year_min,
+                "year_max": year_max,
+                "country_count": country_count,
             })
 
-    # Save
-    with open(DATA_DIR / "search_index.json", "w") as f:
-        json.dump(index, f, indent=2)
+    # V-Dem indicators
+    vdem_path = DATA_DIR / "vdem_data.parquet"
+    if vdem_path.exists():
+        con.execute(f"CREATE VIEW vdem AS SELECT * FROM read_parquet('{vdem_path}')")
+        for code, meta in VDEM_KEY_VARS.items():
+            try:
+                row = con.execute(f"""
+                    SELECT MIN(year), MAX(year), COUNT(DISTINCT iso3)
+                    FROM vdem WHERE indicator = '{code}'
+                """).fetchone()
+                year_min, year_max, country_count = row if row[0] else (None, None, 0)
+            except Exception:
+                year_min, year_max, country_count = None, None, 0
 
-    print(f"  [Search Index] {len(index)} variables indexed")
-    print(f"    World Bank: {sum(1 for v in index if v['source']=='World Bank')}")
-    print(f"    V-Dem: {sum(1 for v in index if 'V-Dem' in v['source'])}")
-    print(f"    CCP: {sum(1 for v in index if 'CCP' in v['source'])}")
+            registry.append({
+                "id": code,
+                "name": meta["name"],
+                "unit": meta["unit"],
+                "format": meta["format"],
+                "scale": meta["scale"],
+                "sidebar_cat": meta["sidebar_cat"],
+                "sub_cat": meta["cat"],
+                "source": "V-Dem v16",
+                "dataset": "vdem",
+                "year_min": year_min,
+                "year_max": year_max,
+                "country_count": country_count,
+            })
+
+    con.close()
+
+    with open(DATA_DIR / "variable_registry.json", "w") as f:
+        json.dump(registry, f, indent=2)
+
+    print(f"  [Variable Registry] {len(registry)} variables registered")
+    print(f"    Economic: {sum(1 for v in registry if v['sidebar_cat']=='economic')}")
+    print(f"    Governance: {sum(1 for v in registry if v['sidebar_cat']=='governance')}")
+    print(f"    Social: {sum(1 for v in registry if v['sidebar_cat']=='social')}")
 
 
 # ═══════════════════════════════════════════════════════════
 # 5. COUNTRY METADATA
 # ═══════════════════════════════════════════════════════════
 
-def build_country_meta():
-    """Build country metadata file with all known countries."""
-    # Start with our curated list
-    meta = dict(COUNTRY_META)
+# Predefined country groups
+COUNTRY_GROUPS = {
+    "G7": ["USA", "GBR", "FRA", "DEU", "ITA", "JPN", "CAN"],
+    "BRICS": ["BRA", "RUS", "IND", "CHN", "ZAF"],
+    "OECD": ["USA", "GBR", "FRA", "DEU", "ITA", "JPN", "CAN", "AUS", "AUT", "BEL",
+             "CHL", "COL", "CRI", "CZE", "DNK", "EST", "FIN", "GRC", "HUN", "ISL",
+             "IRL", "ISR", "KOR", "LVA", "LTU", "LUX", "MEX", "NLD", "NZL", "NOR",
+             "POL", "PRT", "SVK", "SVN", "ESP", "SWE", "CHE", "TUR"],
+    "EU": ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA",
+           "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD",
+           "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"],
+    "Nordic": ["SWE", "NOR", "DNK", "FIN", "ISL"],
+    "ASEAN": ["IDN", "THA", "MYS", "PHL", "SGP", "VNM", "MMR", "KHM", "LAO", "BRN"],
+    "MENA": ["EGY", "SAU", "ARE", "ISR", "TUR", "IRN", "IRQ", "JOR", "LBN", "SYR",
+             "KWT", "QAT", "BHR", "OMN", "YEM", "DZA", "TUN", "LBY", "MAR"],
+    "Global South": ["IND", "CHN", "BRA", "ZAF", "NGA", "IDN", "MEX", "ARG", "TUR",
+                     "THA", "EGY", "COL", "PHL", "PAK", "BGD", "VNM", "ETH", "KEN",
+                     "GHA", "PER"],
+}
 
-    # Enrich from CCP chronology if available
+# WB aggregate codes to exclude (regional/income groups, not real countries)
+WB_AGGREGATES = {
+    "AFE", "AFW", "ARB", "CEB", "CSS", "EAP", "EAR", "EAS", "ECA", "ECS",
+    "EMU", "EUU", "FCS", "HIC", "HPC", "IBD", "IBT", "IDA", "IDB", "IDX",
+    "INX", "LAC", "LCN", "LDC", "LIC", "LMC", "LMY", "LTE", "MEA", "MIC",
+    "MNA", "NAC", "OED", "OSS", "PRE", "PSS", "PST", "SAS", "SSA", "SSF",
+    "SST", "TEA", "TEC", "TLA", "TMN", "TSA", "TSS", "UMC", "WLD",
+}
+
+
+def build_country_meta():
+    """Build country metadata with all real countries from the data + group definitions."""
+    # Start with our curated list
+    countries = dict(COUNTRY_META)
+
+    con = duckdb.connect()
+
+    # Add countries from WB data (excluding aggregates)
+    wb_path = DATA_DIR / "wb_data.parquet"
+    if wb_path.exists():
+        result = con.execute(f"SELECT DISTINCT iso3 FROM read_parquet('{wb_path}')").fetchall()
+        for (iso3,) in result:
+            if iso3 not in countries and iso3 not in WB_AGGREGATES and len(iso3) == 3:
+                countries[iso3] = {"name": iso3, "region": "Unknown"}
+
+    # Add countries from V-Dem data
+    vdem_path = DATA_DIR / "vdem_data.parquet"
+    if vdem_path.exists():
+        result = con.execute(f"SELECT DISTINCT iso3 FROM read_parquet('{vdem_path}')").fetchall()
+        for (iso3,) in result:
+            if iso3 not in countries and len(iso3) == 3:
+                countries[iso3] = {"name": iso3, "region": "Unknown"}
+
+    # Enrich names from CCP chronology where we only have ISO3 codes
     chron_path = DATA_DIR / "ccp_chronology.parquet"
     if chron_path.exists():
-        con = duckdb.connect()
         result = con.execute(f"""
             SELECT DISTINCT iso3, country_name
             FROM read_parquet('{chron_path}')
         """).fetchall()
         for iso3, name in result:
-            if iso3 not in meta:
-                meta[iso3] = {"name": name, "region": "Unknown"}
-        con.close()
+            if iso3 in countries and countries[iso3]["name"] == iso3:
+                countries[iso3]["name"] = name
+            elif iso3 not in countries:
+                countries[iso3] = {"name": name, "region": "Unknown"}
+
+    con.close()
+
+    output = {
+        "countries": countries,
+        "groups": COUNTRY_GROUPS,
+    }
 
     with open(DATA_DIR / "countries.json", "w") as f:
-        json.dump(meta, f, indent=2)
+        json.dump(output, f, indent=2)
 
-    print(f"  [Countries] {len(meta)} countries catalogued")
+    print(f"  [Countries] {len(countries)} countries catalogued")
+    print(f"  [Countries] {len(COUNTRY_GROUPS)} groups defined")
 
 
 # ═══════════════════════════════════════════════════════════
@@ -586,8 +656,8 @@ def main():
     print("\n[3/5] CCP Constitutional Data")
     process_ccp()
 
-    print("\n[4/5] Search Index")
-    build_search_index()
+    print("\n[4/5] Variable Registry")
+    build_variable_registry()
 
     print("\n[5/5] Country Metadata")
     build_country_meta()

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-THE RATIONAL BASIS REVIEW — API Server
-========================================
-Lightweight FastAPI server that serves data from Parquet files via DuckDB.
+THE FINE PRINT — API Server
+============================
+FastAPI server serving pivoted data from Parquet files via DuckDB.
+
+Endpoints:
+  GET /                  → serves index.html
+  GET /api/variables     → variable registry + country metadata
+  GET /api/data          → pivoted indicator data (rows = country+year)
+  GET /api/events        → constitutional events for chart annotations
 
 Usage:
-  cd server
-  python3 -m uvicorn app:app --reload --port 8000
-
-Or simply:
-  python3 app.py
+  cd server && python3 app.py
 """
 
 import json
@@ -25,9 +27,8 @@ from fastapi.responses import FileResponse
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 
-app = FastAPI(title="The Rational Basis Review API", version="1.0")
+app = FastAPI(title="The Fine Print API", version="2.0")
 
-# Allow the HTML frontend to call the API from file:// or localhost
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -35,268 +36,182 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ═══════════════════════════════════════════════════════════
+# METADATA (loaded once at startup)
+# ═══════════════════════════════════════════════════════════
 
-def get_db():
-    """Get a DuckDB connection with all Parquet files registered."""
+_registry = []
+_countries = {}
+_indicator_dataset = {}  # indicator_id -> "wb" or "vdem"
+
+
+def _load_metadata():
+    global _registry, _countries, _indicator_dataset
+
+    registry_path = DATA_DIR / "variable_registry.json"
+    if registry_path.exists():
+        with open(registry_path) as f:
+            _registry = json.load(f)
+        _indicator_dataset = {v["id"]: v["dataset"] for v in _registry}
+
+    countries_path = DATA_DIR / "countries.json"
+    if countries_path.exists():
+        with open(countries_path) as f:
+            _countries = json.load(f)
+
+
+_load_metadata()
+
+
+def _get_db():
+    """Create a DuckDB connection with parquet views."""
     con = duckdb.connect()
-
     wb_path = DATA_DIR / "wb_data.parquet"
     if wb_path.exists():
         con.execute(f"CREATE VIEW wb AS SELECT * FROM read_parquet('{wb_path}')")
-
     vdem_path = DATA_DIR / "vdem_data.parquet"
     if vdem_path.exists():
         con.execute(f"CREATE VIEW vdem AS SELECT * FROM read_parquet('{vdem_path}')")
-
     chron_path = DATA_DIR / "ccp_chronology.parquet"
     if chron_path.exists():
         con.execute(f"CREATE VIEW ccp_chron AS SELECT * FROM read_parquet('{chron_path}')")
-
-    char_path = DATA_DIR / "ccp_characteristics.parquet"
-    if char_path.exists():
-        con.execute(f"CREATE VIEW ccp_char AS SELECT * FROM read_parquet('{char_path}')")
-
     return con
-
-
-# ── Search Index (loaded once) ──
-_search_index = None
-def get_search_index():
-    global _search_index
-    if _search_index is None:
-        idx_path = DATA_DIR / "search_index.json"
-        if idx_path.exists():
-            with open(idx_path) as f:
-                _search_index = json.load(f)
-        else:
-            _search_index = []
-    return _search_index
-
-
-_country_meta = None
-def get_country_meta():
-    global _country_meta
-    if _country_meta is None:
-        meta_path = DATA_DIR / "countries.json"
-        if meta_path.exists():
-            with open(meta_path) as f:
-                _country_meta = json.load(f)
-        else:
-            _country_meta = {}
-    return _country_meta
 
 
 # ═══════════════════════════════════════════════════════════
 # API ENDPOINTS
 # ═══════════════════════════════════════════════════════════
 
-@app.get("/api/search")
-def search_variables(q: str = Query(..., min_length=1), limit: int = 50):
-    """Search across all variables from all datasets."""
-    index = get_search_index()
-    q_lower = q.lower()
-    terms = q_lower.split()
-
-    results = []
-    for var in index:
-        searchable = f"{var['name']} {var['category']} {var['source']} {var['id']}".lower()
-        # Score: how many terms match
-        score = sum(1 for t in terms if t in searchable)
-        if score > 0:
-            results.append({**var, "_score": score})
-
-    results.sort(key=lambda x: (-x["_score"], x["name"]))
-    # Remove internal score
-    for r in results:
-        del r["_score"]
-
-    return {"results": results[:limit], "total": len(results)}
-
-
-@app.get("/api/countries")
-def list_countries():
-    """List all known countries with metadata."""
-    return get_country_meta()
+@app.get("/api/variables")
+def get_variables():
+    """Return variable registry + country metadata. Called once on page load."""
+    return {
+        "variables": _registry,
+        "countries": _countries,
+    }
 
 
 @app.get("/api/data")
 def get_data(
     indicators: str = Query(..., description="Comma-separated indicator IDs"),
-    countries: Optional[str] = Query(None, description="Comma-separated ISO3 codes (all if omitted)"),
-    year_min: int = Query(1960, description="Start year"),
-    year_max: int = Query(2025, description="End year"),
+    countries: str = Query(..., description="Comma-separated ISO3 codes"),
+    year_min: int = Query(1960),
+    year_max: int = Query(2025),
 ):
-    """Fetch data for specified indicators and countries.
+    """Fetch indicator data, pivoted: each row = (iso3, year, ind1, ind2, ...).
 
-    Returns data in long format: [{iso3, year, indicator, value}, ...]
+    This is the shape D3 needs for charting.
     """
     ind_list = [i.strip() for i in indicators.split(",") if i.strip()]
-    country_list = [c.strip() for c in countries.split(",") if c.strip()] if countries else None
+    country_list = [c.strip() for c in countries.split(",") if c.strip()]
 
-    con = get_db()
-    all_results = []
+    if not ind_list or not country_list:
+        return {"data": [], "indicators": ind_list, "countries": country_list}
 
-    # Determine which dataset each indicator belongs to
-    index = get_search_index()
-    ind_datasets = {}
-    for var in index:
-        if var["id"] in ind_list:
-            ind_datasets[var["id"]] = var["dataset"]
+    con = _get_db()
 
-    # Query World Bank
-    wb_inds = [i for i in ind_list if ind_datasets.get(i) == "wb"]
+    # Split indicators by source dataset
+    wb_inds = [i for i in ind_list if _indicator_dataset.get(i) == "wb"]
+    vdem_inds = [i for i in ind_list if _indicator_dataset.get(i) == "vdem"]
+
+    # Build parameterized UNION query
+    country_ph = ",".join(f"'{c}'" for c in country_list)
+    parts = []
+
     if wb_inds:
-        try:
-            placeholders = ",".join(f"'{i}'" for i in wb_inds)
-            country_filter = ""
-            if country_list:
-                country_filter = " AND iso3 IN (" + ",".join(f"'{c}'" for c in country_list) + ")"
+        ind_ph = ",".join(f"'{i}'" for i in wb_inds)
+        parts.append(
+            f"SELECT iso3, year, indicator, value FROM wb "
+            f"WHERE indicator IN ({ind_ph}) AND iso3 IN ({country_ph}) "
+            f"AND year BETWEEN {year_min} AND {year_max}"
+        )
 
-            rows = con.execute(f"""
-                SELECT iso3, year, indicator, value FROM wb
-                WHERE indicator IN ({placeholders})
-                AND year BETWEEN {year_min} AND {year_max}
-                {country_filter}
-                ORDER BY iso3, year
-            """).fetchall()
-            all_results.extend([{"iso3": r[0], "year": r[1], "indicator": r[2], "value": r[3]} for r in rows])
-        except Exception as e:
-            print(f"WB query error: {e}")
-
-    # Query V-Dem
-    vdem_inds = [i for i in ind_list if ind_datasets.get(i) == "vdem"]
     if vdem_inds:
-        try:
-            placeholders = ",".join(f"'{i}'" for i in vdem_inds)
-            country_filter = ""
-            if country_list:
-                country_filter = " AND iso3 IN (" + ",".join(f"'{c}'" for c in country_list) + ")"
+        ind_ph = ",".join(f"'{i}'" for i in vdem_inds)
+        parts.append(
+            f"SELECT iso3, year, indicator, value FROM vdem "
+            f"WHERE indicator IN ({ind_ph}) AND iso3 IN ({country_ph}) "
+            f"AND year BETWEEN {year_min} AND {year_max}"
+        )
 
-            rows = con.execute(f"""
-                SELECT iso3, year, indicator, value FROM vdem
-                WHERE indicator IN ({placeholders})
-                AND year BETWEEN {year_min} AND {year_max}
-                {country_filter}
-                ORDER BY iso3, year
-            """).fetchall()
-            all_results.extend([{"iso3": r[0], "year": r[1], "indicator": r[2], "value": r[3]} for r in rows])
-        except Exception as e:
-            print(f"V-Dem query error: {e}")
+    if not parts:
+        con.close()
+        return {"data": [], "indicators": ind_list, "countries": country_list}
 
-    # Query CCP characteristics (these are in wide format, need special handling)
-    ccp_inds = [i for i in ind_list if ind_datasets.get(i) == "ccp_char"]
-    if ccp_inds:
-        try:
-            cols = ", ".join(ccp_inds)
-            country_filter = ""
-            if country_list:
-                # CCP uses COW codes — we need reverse lookup
-                # For now, filter by country name or skip
-                pass
+    union_sql = " UNION ALL ".join(parts)
 
-            rows = con.execute(f"""
-                SELECT cowcode, country, year, {cols} FROM ccp_char
-                WHERE year BETWEEN {year_min} AND {year_max}
-            """).fetchall()
+    # Pivot: GROUP BY iso3, year with CASE WHEN per indicator
+    case_clauses = ", ".join(
+        f"MAX(CASE WHEN indicator = '{ind}' THEN value END) AS \"{ind}\""
+        for ind in ind_list
+    )
 
-            # Need to map COW to ISO3 and unpivot
-            from build_data import COW_TO_ISO3
-            for row in rows:
-                cow = int(row[0]) if row[0] else None
-                iso3 = COW_TO_ISO3.get(cow)
-                if not iso3:
-                    continue
-                if country_list and iso3 not in country_list:
-                    continue
-                year = int(row[2]) if row[2] else None
-                if not year:
-                    continue
-                for j, ind in enumerate(ccp_inds):
-                    val = row[3 + j]
-                    if val is not None:
-                        try:
-                            all_results.append({"iso3": iso3, "year": year, "indicator": ind, "value": float(val)})
-                        except (ValueError, TypeError):
-                            pass
-        except Exception as e:
-            print(f"CCP query error: {e}")
+    pivot_sql = f"""
+        SELECT iso3, year, {case_clauses}
+        FROM ({union_sql})
+        GROUP BY iso3, year
+        ORDER BY iso3, year
+    """
 
-    con.close()
-    return {"data": all_results, "count": len(all_results)}
-
-
-@app.get("/api/amendments")
-def get_amendments(
-    countries: Optional[str] = Query(None, description="Comma-separated ISO3 codes"),
-    year_min: int = Query(1700, description="Start year"),
-    year_max: int = Query(2025, description="End year"),
-):
-    """Get constitutional events (amendments, new constitutions, etc.)."""
-    con = get_db()
     try:
-        country_filter = ""
-        if countries:
-            country_list = [c.strip() for c in countries.split(",")]
-            country_filter = " AND iso3 IN (" + ",".join(f"'{c}'" for c in country_list) + ")"
-
-        rows = con.execute(f"""
-            SELECT iso3, year, country_name, event_type, event_id, system_id
-            FROM ccp_chron
-            WHERE year BETWEEN {year_min} AND {year_max}
-            {country_filter}
-            ORDER BY iso3, year
-        """).fetchall()
-
-        results = [{"iso3": r[0], "year": r[1], "country_name": r[2], "event_type": r[3], "event_id": r[4], "system_id": r[5]} for r in rows]
+        result = con.execute(pivot_sql).fetchall()
+        columns = ["iso3", "year"] + ind_list
+        data = [dict(zip(columns, row)) for row in result]
     except Exception as e:
-        print(f"Amendments query error: {e}")
-        results = []
+        print(f"Query error: {e}")
+        data = []
     finally:
         con.close()
 
-    return {"amendments": results, "count": len(results)}
+    return {"data": data, "indicators": ind_list, "countries": country_list}
 
 
-@app.get("/api/stats")
-def get_stats():
-    """Get dataset statistics."""
-    con = get_db()
-    stats = {}
+@app.get("/api/events")
+def get_events(
+    countries: str = Query(..., description="Comma-separated ISO3 codes"),
+    year_min: int = Query(1700),
+    year_max: int = Query(2025),
+):
+    """Get constitutional events (amendments, new constitutions, etc.) for annotation overlay."""
+    country_list = [c.strip() for c in countries.split(",") if c.strip()]
+    if not country_list:
+        return {"events": []}
 
+    country_ph = ",".join(f"'{c}'" for c in country_list)
+
+    con = _get_db()
     try:
-        stats["wb"] = {"rows": con.execute("SELECT COUNT(*) FROM wb").fetchone()[0]}
-    except:
-        stats["wb"] = {"rows": 0}
-    try:
-        stats["vdem"] = {"rows": con.execute("SELECT COUNT(*) FROM vdem").fetchone()[0]}
-    except:
-        stats["vdem"] = {"rows": 0}
-    try:
-        stats["ccp_chron"] = {"rows": con.execute("SELECT COUNT(*) FROM ccp_chron").fetchone()[0]}
-    except:
-        stats["ccp_chron"] = {"rows": 0}
-    try:
-        stats["ccp_char"] = {"rows": con.execute("SELECT COUNT(*) FROM ccp_char").fetchone()[0]}
-    except:
-        stats["ccp_char"] = {"rows": 0}
+        rows = con.execute(f"""
+            SELECT iso3, year, country_name, event_type
+            FROM ccp_chron
+            WHERE iso3 IN ({country_ph}) AND year BETWEEN {year_min} AND {year_max}
+            ORDER BY year
+        """).fetchall()
+        events = [
+            {"iso3": r[0], "year": r[1], "country_name": r[2], "event_type": r[3]}
+            for r in rows
+        ]
+    except Exception as e:
+        print(f"Events query error: {e}")
+        events = []
+    finally:
+        con.close()
 
-    stats["search_index"] = {"variables": len(get_search_index())}
-
-    con.close()
-    return stats
+    return {"events": events}
 
 
-# ── Serve the frontend ──
+# ═══════════════════════════════════════════════════════════
+# STATIC FILE SERVING
+# ═══════════════════════════════════════════════════════════
+
 @app.get("/")
 def serve_frontend():
-    """Serve the main HTML dashboard."""
     html_path = BASE_DIR / "index.html"
     if html_path.exists():
         return FileResponse(html_path)
     return {"error": "index.html not found"}
 
 
-# Serve static files (data directory for direct access if needed)
 if (BASE_DIR / "data").exists():
     app.mount("/data", StaticFiles(directory=str(BASE_DIR / "data")), name="data")
 
@@ -304,7 +219,7 @@ if (BASE_DIR / "data").exists():
 if __name__ == "__main__":
     import uvicorn
     print("\n" + "=" * 50)
-    print("THE RATIONAL BASIS REVIEW")
+    print("THE FINE PRINT")
     print("Starting server at http://localhost:8000")
     print("=" * 50 + "\n")
     uvicorn.run(app, host="0.0.0.0", port=8000)

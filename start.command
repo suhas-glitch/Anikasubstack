@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 echo ""
 echo "=================================================="
-echo "  THE RATIONAL BASIS REVIEW"
+echo "  THE FINE PRINT"
 echo "  Starting up..."
 echo "=================================================="
 echo ""
