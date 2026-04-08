@@ -1,0 +1,702 @@
+{
+  "USA": {
+    "name": "United States",
+    "region": "North America"
+  },
+  "GBR": {
+    "name": "United Kingdom",
+    "region": "Europe"
+  },
+  "FRA": {
+    "name": "France",
+    "region": "Europe"
+  },
+  "DEU": {
+    "name": "Germany",
+    "region": "Europe"
+  },
+  "IND": {
+    "name": "India",
+    "region": "South Asia"
+  },
+  "CHN": {
+    "name": "China",
+    "region": "East Asia"
+  },
+  "JPN": {
+    "name": "Japan",
+    "region": "East Asia"
+  },
+  "BRA": {
+    "name": "Brazil",
+    "region": "Latin America"
+  },
+  "ZAF": {
+    "name": "South Africa",
+    "region": "Sub-Saharan Africa"
+  },
+  "KOR": {
+    "name": "South Korea",
+    "region": "East Asia"
+  },
+  "TWN": {
+    "name": "Taiwan",
+    "region": "East Asia"
+  },
+  "RUS": {
+    "name": "Russia",
+    "region": "Europe & Central Asia"
+  },
+  "NGA": {
+    "name": "Nigeria",
+    "region": "Sub-Saharan Africa"
+  },
+  "ARG": {
+    "name": "Argentina",
+    "region": "Latin America"
+  },
+  "TUR": {
+    "name": "Turkey",
+    "region": "Europe & Central Asia"
+  },
+  "IDN": {
+    "name": "Indonesia",
+    "region": "Southeast Asia"
+  },
+  "MEX": {
+    "name": "Mexico",
+    "region": "Latin America"
+  },
+  "SWE": {
+    "name": "Sweden",
+    "region": "Europe"
+  },
+  "SGP": {
+    "name": "Singapore",
+    "region": "Southeast Asia"
+  },
+  "CHL": {
+    "name": "Chile",
+    "region": "Latin America"
+  },
+  "CAN": {
+    "name": "Canada",
+    "region": "North America"
+  },
+  "AUS": {
+    "name": "Australia",
+    "region": "Oceania"
+  },
+  "NZL": {
+    "name": "New Zealand",
+    "region": "Oceania"
+  },
+  "NOR": {
+    "name": "Norway",
+    "region": "Europe"
+  },
+  "DNK": {
+    "name": "Denmark",
+    "region": "Europe"
+  },
+  "FIN": {
+    "name": "Finland",
+    "region": "Europe"
+  },
+  "CHE": {
+    "name": "Switzerland",
+    "region": "Europe"
+  },
+  "AUT": {
+    "name": "Austria",
+    "region": "Europe"
+  },
+  "NLD": {
+    "name": "Netherlands",
+    "region": "Europe"
+  },
+  "BEL": {
+    "name": "Belgium",
+    "region": "Europe"
+  },
+  "ESP": {
+    "name": "Spain",
+    "region": "Europe"
+  },
+  "PRT": {
+    "name": "Portugal",
+    "region": "Europe"
+  },
+  "ITA": {
+    "name": "Italy",
+    "region": "Europe"
+  },
+  "GRC": {
+    "name": "Greece",
+    "region": "Europe"
+  },
+  "POL": {
+    "name": "Poland",
+    "region": "Europe"
+  },
+  "CZE": {
+    "name": "Czechia",
+    "region": "Europe"
+  },
+  "HUN": {
+    "name": "Hungary",
+    "region": "Europe"
+  },
+  "ROU": {
+    "name": "Romania",
+    "region": "Europe"
+  },
+  "UKR": {
+    "name": "Ukraine",
+    "region": "Europe"
+  },
+  "EGY": {
+    "name": "Egypt",
+    "region": "Middle East & North Africa"
+  },
+  "ISR": {
+    "name": "Israel",
+    "region": "Middle East"
+  },
+  "SAU": {
+    "name": "Saudi Arabia",
+    "region": "Middle East"
+  },
+  "IRN": {
+    "name": "Iran",
+    "region": "Middle East"
+  },
+  "THA": {
+    "name": "Thailand",
+    "region": "Southeast Asia"
+  },
+  "MYS": {
+    "name": "Malaysia",
+    "region": "Southeast Asia"
+  },
+  "PHL": {
+    "name": "Philippines",
+    "region": "Southeast Asia"
+  },
+  "VNM": {
+    "name": "Vietnam",
+    "region": "Southeast Asia"
+  },
+  "BGD": {
+    "name": "Bangladesh",
+    "region": "South Asia"
+  },
+  "PAK": {
+    "name": "Pakistan",
+    "region": "South Asia"
+  },
+  "KEN": {
+    "name": "Kenya",
+    "region": "Sub-Saharan Africa"
+  },
+  "ETH": {
+    "name": "Ethiopia",
+    "region": "Sub-Saharan Africa"
+  },
+  "GHA": {
+    "name": "Ghana",
+    "region": "Sub-Saharan Africa"
+  },
+  "COL": {
+    "name": "Colombia",
+    "region": "Latin America"
+  },
+  "PER": {
+    "name": "Peru",
+    "region": "Latin America"
+  },
+  "VEN": {
+    "name": "Venezuela",
+    "region": "Latin America"
+  },
+  "ECU": {
+    "name": "Ecuador",
+    "region": "Latin America"
+  },
+  "URY": {
+    "name": "Uruguay",
+    "region": "Latin America"
+  },
+  "CRI": {
+    "name": "Costa Rica",
+    "region": "Latin America"
+  },
+  "PAN": {
+    "name": "Panama",
+    "region": "Latin America"
+  },
+  "DOM": {
+    "name": "Dominican Republic",
+    "region": "Latin America"
+  },
+  "CUB": {
+    "name": "Cuba",
+    "region": "Latin America"
+  },
+  "IRQ": {
+    "name": "Iraq",
+    "region": "Middle East"
+  },
+  "SYR": {
+    "name": "Syria",
+    "region": "Middle East"
+  },
+  "LBN": {
+    "name": "Lebanon",
+    "region": "Middle East"
+  },
+  "JOR": {
+    "name": "Jordan",
+    "region": "Middle East"
+  },
+  "ARE": {
+    "name": "UAE",
+    "region": "Middle East"
+  },
+  "QAT": {
+    "name": "Qatar",
+    "region": "Middle East"
+  },
+  "KWT": {
+    "name": "Kuwait",
+    "region": "Middle East"
+  },
+  "MMR": {
+    "name": "Myanmar",
+    "region": "Southeast Asia"
+  },
+  "LKA": {
+    "name": "Sri Lanka",
+    "region": "South Asia"
+  },
+  "NPL": {
+    "name": "Nepal",
+    "region": "South Asia"
+  },
+  "BHS": {
+    "name": "Bahamas",
+    "region": "Unknown"
+  },
+  "BRB": {
+    "name": "Barbados",
+    "region": "Unknown"
+  },
+  "HND": {
+    "name": "Honduras",
+    "region": "Unknown"
+  },
+  "NIC": {
+    "name": "Nicaragua",
+    "region": "Unknown"
+  },
+  "SUR": {
+    "name": "Surinam",
+    "region": "Unknown"
+  },
+  "PRY": {
+    "name": "Paraguay",
+    "region": "Unknown"
+  },
+  "IRL": {
+    "name": "Ireland",
+    "region": "Unknown"
+  },
+  "HAN": {
+    "name": "Hanover",
+    "region": "Unknown"
+  },
+  "BAD": {
+    "name": "Baden",
+    "region": "Unknown"
+  },
+  "WRT": {
+    "name": "Wurttemberg",
+    "region": "Unknown"
+  },
+  "HSG": {
+    "name": "Hesse-Darmstadt (Ducal)",
+    "region": "Unknown"
+  },
+  "MKL": {
+    "name": "Mecklenburg-Schwerin",
+    "region": "Unknown"
+  },
+  "HRV": {
+    "name": "Croatia",
+    "region": "Unknown"
+  },
+  "ARM": {
+    "name": "Armenia",
+    "region": "Unknown"
+  },
+  "AFG": {
+    "name": "Equatorial Guinea",
+    "region": "Unknown"
+  },
+  "YEM": {
+    "name": "Benin",
+    "region": "Unknown"
+  },
+  "PSE": {
+    "name": "Gabon",
+    "region": "Unknown"
+  },
+  "UGA": {
+    "name": "Uganda",
+    "region": "Unknown"
+  },
+  "ERI": {
+    "name": "Eritrea",
+    "region": "Unknown"
+  },
+  "ZWE": {
+    "name": "Zambia",
+    "region": "Unknown"
+  },
+  "SWZ": {
+    "name": "Swaziland",
+    "region": "Unknown"
+  },
+  "COM": {
+    "name": "Comoros",
+    "region": "Unknown"
+  },
+  "MUS": {
+    "name": "Mauritius",
+    "region": "Unknown"
+  },
+  "TUN": {
+    "name": "Tunisia",
+    "region": "Unknown"
+  },
+  "TJK": {
+    "name": "Tajikistan",
+    "region": "Unknown"
+  },
+  "PRK": {
+    "name": "Korea, People's Republic of",
+    "region": "Unknown"
+  },
+  "BRN": {
+    "name": "Brunei",
+    "region": "Unknown"
+  },
+  "TLS": {
+    "name": "East Timor",
+    "region": "Unknown"
+  },
+  "WSM": {
+    "name": "Nauru",
+    "region": "Unknown"
+  },
+  "MNR": {
+    "name": "Samoa",
+    "region": "Unknown"
+  },
+  "JAM": {
+    "name": "Jamaica",
+    "region": "Unknown"
+  },
+  "VCT": {
+    "name": "Saint Vincent and the Grenadines",
+    "region": "Unknown"
+  },
+  "GTM": {
+    "name": "Guatemala",
+    "region": "Unknown"
+  },
+  "BOL": {
+    "name": "Bolivia",
+    "region": "Unknown"
+  },
+  "BAV": {
+    "name": "Bavaria",
+    "region": "Unknown"
+  },
+  "LOM": {
+    "name": "Albania",
+    "region": "Unknown"
+  },
+  "MNE": {
+    "name": "Montenegro",
+    "region": "Unknown"
+  },
+  "KOS": {
+    "name": "Kosovo",
+    "region": "Unknown"
+  },
+  "CYP": {
+    "name": "Cyprus",
+    "region": "Unknown"
+  },
+  "MDA": {
+    "name": "Moldova",
+    "region": "Unknown"
+  },
+  "LVA": {
+    "name": "Latvia",
+    "region": "Unknown"
+  },
+  "LTU": {
+    "name": "Lithuania",
+    "region": "Unknown"
+  },
+  "GEO": {
+    "name": "Georgia",
+    "region": "Unknown"
+  },
+  "AZE": {
+    "name": "Azerbaijan",
+    "region": "Unknown"
+  },
+  "OMN": {
+    "name": "Mauritania",
+    "region": "Unknown"
+  },
+  "BHR": {
+    "name": "Cote d'Ivoire",
+    "region": "Unknown"
+  },
+  "BDI": {
+    "name": "Burundi",
+    "region": "Unknown"
+  },
+  "RWA": {
+    "name": "Rwanda",
+    "region": "Unknown"
+  },
+  "MWI": {
+    "name": "Zimbabwe (Rhodesia)",
+    "region": "Unknown"
+  },
+  "NAM": {
+    "name": "Namibia",
+    "region": "Unknown"
+  },
+  "MDG": {
+    "name": "Madagascar (Malagasy)",
+    "region": "Unknown"
+  },
+  "KGZ": {
+    "name": "Kyrgyz Republic",
+    "region": "Unknown"
+  },
+  "KAZ": {
+    "name": "Kazakhstan",
+    "region": "Unknown"
+  },
+  "MNG": {
+    "name": "Mongolia",
+    "region": "Unknown"
+  },
+  "BTN": {
+    "name": "Bhutan",
+    "region": "Unknown"
+  },
+  "PNG": {
+    "name": "Papua New Guinea",
+    "region": "Unknown"
+  },
+  "TUV": {
+    "name": "Tuvalu",
+    "region": "Unknown"
+  },
+  "TON": {
+    "name": "Tonga",
+    "region": "Unknown"
+  },
+  "HTI": {
+    "name": "Haiti",
+    "region": "Unknown"
+  },
+  "DMA": {
+    "name": "Dominica",
+    "region": "Unknown"
+  },
+  "ATG": {
+    "name": "Antigua and Barbuda",
+    "region": "Unknown"
+  },
+  "KNA": {
+    "name": "Saint Kitts and Nevis",
+    "region": "Unknown"
+  },
+  "SLV": {
+    "name": "El Salvador",
+    "region": "Unknown"
+  },
+  "GUY": {
+    "name": "Guyana",
+    "region": "Unknown"
+  },
+  "LUX": {
+    "name": "Luxembourg",
+    "region": "Unknown"
+  },
+  "LCA": {
+    "name": "Malta",
+    "region": "Unknown"
+  },
+  "SRB": {
+    "name": "Yugoslavia",
+    "region": "Unknown"
+  },
+  "MKD": {
+    "name": "Macedonia (Former Yugoslav Republic of)",
+    "region": "Unknown"
+  },
+  "BGR": {
+    "name": "Bulgaria",
+    "region": "Unknown"
+  },
+  "EST": {
+    "name": "Estonia",
+    "region": "Unknown"
+  },
+  "SOM": {
+    "name": "Somalia",
+    "region": "Unknown"
+  },
+  "MOZ": {
+    "name": "Mozambique",
+    "region": "Unknown"
+  },
+  "LSO": {
+    "name": "Lesotho",
+    "region": "Unknown"
+  },
+  "BWA": {
+    "name": "Botswana",
+    "region": "Unknown"
+  },
+  "DZA": {
+    "name": "Algeria",
+    "region": "Unknown"
+  },
+  "SSD": {
+    "name": "South Sudan",
+    "region": "Unknown"
+  },
+  "MDV": {
+    "name": "Maldives",
+    "region": "Unknown"
+  },
+  "LAO": {
+    "name": "Laos",
+    "region": "Unknown"
+  },
+  "VUT": {
+    "name": "Vanuatu",
+    "region": "Unknown"
+  },
+  "FJI": {
+    "name": "Fiji",
+    "region": "Unknown"
+  },
+  "TTO": {
+    "name": "Trinidad and Tobago",
+    "region": "Unknown"
+  },
+  "GRD": {
+    "name": "Grenada",
+    "region": "Unknown"
+  },
+  "BLZ": {
+    "name": "Belize",
+    "region": "Unknown"
+  },
+  "DDR": {
+    "name": "German Democratic Republic",
+    "region": "Unknown"
+  },
+  "SAX": {
+    "name": "Saxony",
+    "region": "Unknown"
+  },
+  "HSE": {
+    "name": "Hesse-Kassel (Electoral)",
+    "region": "Unknown"
+  },
+  "SVK": {
+    "name": "Slovakia",
+    "region": "Unknown"
+  },
+  "SVN": {
+    "name": "Bosnia-Herzegovina",
+    "region": "Unknown"
+  },
+  "BLR": {
+    "name": "Belarus (Byelorussia)",
+    "region": "Unknown"
+  },
+  "ISL": {
+    "name": "Iceland",
+    "region": "Unknown"
+  },
+  "TZA": {
+    "name": "Tanzania/Tanganyika",
+    "region": "Unknown"
+  },
+  "DJI": {
+    "name": "Djibouti",
+    "region": "Unknown"
+  },
+  "AGO": {
+    "name": "Angola",
+    "region": "Unknown"
+  },
+  "SYC": {
+    "name": "Seychelles",
+    "region": "Unknown"
+  },
+  "MAR": {
+    "name": "Morocco",
+    "region": "Unknown"
+  },
+  "LBY": {
+    "name": "Libya",
+    "region": "Unknown"
+  },
+  "SDN": {
+    "name": "Sudan",
+    "region": "Unknown"
+  },
+  "TKM": {
+    "name": "Turkmenistan",
+    "region": "Unknown"
+  },
+  "UZB": {
+    "name": "Uzbekistan",
+    "region": "Unknown"
+  },
+  "KHM": {
+    "name": "Cambodia (Kampuchea)",
+    "region": "Unknown"
+  },
+  "SLB": {
+    "name": "Solomon Islands",
+    "region": "Unknown"
+  },
+  "KIR": {
+    "name": "Kiribati",
+    "region": "Unknown"
+  },
+  "MHL": {
+    "name": "Marshall Islands",
+    "region": "Unknown"
+  },
+  "FSM": {
+    "name": "Micronesia, Fed. Sts.",
+    "region": "Unknown"
+  }
+}

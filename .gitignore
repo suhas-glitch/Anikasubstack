@@ -1,0 +1,14 @@
+# Large raw database files (too big for git)
+Databases/
+*.csv
+
+# OS files
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Parquet data files (can be regenerated from build_data.py)
+# Uncomment the next line if you want to exclude them:
+# data/*.parquet
