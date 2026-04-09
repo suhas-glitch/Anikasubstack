@@ -8,7 +8,7 @@ Publication-quality data visualization inspired by the Financial Times and The E
 
 ```
 The Fine Print/
-├── index.html                  # Main frontend (vanilla JS + D3.js + Tailwind, served by FastAPI)
+├── index.html                  # Main frontend (vanilla JS + D3.js, served by FastAPI)
 ├── start.command               # macOS double-click launcher (installs deps, starts server)
 │
 ├── server/
@@ -37,7 +37,7 @@ The Fine Print/
 
 - **Backend:** Python 3, FastAPI, DuckDB (in-memory queries on Parquet), uvicorn
 - **Data pipeline:** wbgapi (World Bank API), pyarrow, duckdb, csv
-- **Frontend:** Vanilla JavaScript, D3.js v7, Tailwind CSS (CDN), no build step
+- **Frontend:** Vanilla JavaScript, D3.js v7, no build step
 - **Fonts:** Newsreader (serif headlines), Work Sans (body), Inter (data labels)
 - **Data format:** Apache Parquet (columnar, efficient for analytical queries)
 
@@ -107,39 +107,55 @@ Each variable has display metadata:
 1. Toggle indicator/country pills in sidebar
 2. Debounce 250ms → parallel fetch `/api/data` + `/api/events`
 3. Auto-select chart type based on (N indicators × M countries)
-4. Render primary chart + alt thumbnails
-5. Click alt card → swap into main slot
+4. Render primary chart + all alt thumbnails in strip
+5. Click alt card → swap into main slot (previous main stays in strip)
 
 ### Chart Type Auto-Selection
 | Selection | Primary Chart |
 |-----------|--------------|
-| 1 indicator, 1-4 countries | Spaghetti (highlight) |
-| 1 indicator, 5+ countries | Small multiples |
-| 2 indicators, any countries | Scatter |
-| 3+ indicators | Small multiples |
+| 1 indicator, 1 country | Line Chart |
+| 1 indicator, 2-6 countries | Spaghetti (highlight) |
+| 1 indicator, 7+ countries | Small Multiples |
+| 2 indicators, any countries | Scatter Plot (with regression) |
+| 3+ indicators | Sparkline Table |
 
-### 9 Chart Renderers
-1. **Spaghetti + highlight** — colored focus lines, gray context, direct end labels
-2. **Small multiples** — grid of mini line charts, shared Y scale
-3. **Slope chart** — two time points connected, labels both ends
-4. **Scatter** — X vs Y indicator, dot per country
-5. **Ranked horizontal bar** — latest year values, sorted descending
-6. **Dual-axis** — two indicators with left/right Y axes
-7. **Diverging bar** — change from baseline year
-8. **Lollipop** — thin line + dot per country
-9. **Connected scatter** — X vs Y over time with arrows
+### 14 Chart Renderers
+1. **Spaghetti + highlight** — colored focus lines, direct end labels with values, end dots
+2. **Small multiples** — grid of mini line charts with area fill, shared Y scale
+3. **Slope chart** — first vs last value, collision-free labels both sides
+4. **Scatter** — X vs Y indicator, auto regression line with R², axis titles
+5. **Ranked horizontal bar** — latest year values, sorted descending, gold leader
+6. **Dual-axis** — two indicators with left/right Y axes, solid vs dashed lines, line legend
+7. **Diverging bar** — change from first to last year, green/red, center line
+8. **Lollipop (dot plot)** — horizontal lines with dots, sorted descending
+9. **Connected scatter** — X vs Y over time with directional trail + arrowheads
+10. **Bump chart** — country rankings over time, rank 1 at top, thick colored lines
+11. **Heatmap** — countries × years grid, sequential blue-green color scale, gradient legend
+12. **Area chart** — filled areas under lines, layered for multiple countries
+13. **Dumbbell** — start vs end dots connected by colored line (green=up, red=down)
+14. **Sparkline table** — compact rows with mini sparkline + latest value, separator lines
+
+### Chart Intelligence
+- **Data-driven headlines:** Analyzes trends to generate insight headlines (e.g., "China saw the sharpest rise in GDP per capita") instead of generic descriptions
+- **Subtitle line:** Shows units + date range below headline
+- **Smart scale selection:** Auto-detects log scale when data spans 50x+ range
+- **Human-readable axes:** Formats large numbers as 1K, 1M, 1B, 1T
+- **Label collision avoidance:** Nudges overlapping end labels vertically
+- **Regression analysis:** Automatic linear regression on scatter plots with R² display
+- **Event filtering:** Constitutional event annotations only shown for 1-3 countries, max 6 labels
 
 ### Design Language
 - **Brand colors:** Navy (#2C4A6E), Gold (#B8924A)
-- **Chart palette:** Navy, Gold, Teal, Terracotta, Sage, Dusty Purple, Deep Red, Deep Green
-- **Context gray** for non-focus elements
-- **Direct labels** — no legend boxes
-- **Horizontal gridlines only** — no vertical grid
-- **Opinionated headlines** (Newsreader 18px) auto-generated from data
-- **Source attribution** bottom-left (Inter 10px gray)
-- **End-of-line dots** on spaghetti charts
-- **Cream background** (#FDF8F0), white chart cards
-- **Constitutional events** as vertical dashed annotation lines
+- **Chart palette:** Navy, Terracotta, Teal, Gold, Dusty Purple, Deep Green, Deep Red, Sage, Steel Blue, Peach (10 colors, ordered for perceptual distinctness)
+- **Context gray** (#D1CCC4) for non-focus elements
+- **Direct labels** with country name + value at line end
+- **Horizontal legend** at top (colored circles + labels, or line swatches for dual-axis)
+- **Horizontal gridlines only** — light (#E8E4DC), ~5 lines
+- **Opinionated headlines** (Newsreader 18px bold) auto-generated from data analysis
+- **Source attribution** bottom-left (Inter 10px gray, auto-detected from dataset)
+- **Cream background** (#F0EBE0), white chart cards with navy top border
+- **Constitutional events** as vertical dashed terracotta lines (filtered for readability)
+- **Smooth curves** via d3.curveMonotoneX
 
 ## Running Locally
 
@@ -163,10 +179,8 @@ python3 build_data.py --skip-wb  # Skip WB fetch, rebuild from cached parquet
 
 ## Known Issues / Next Steps
 
-- Chart quality needs improvement to match FT/Economist caliber
-- Legends needed at top of each chart
-- Axis titles missing
-- Spaghetti chart with 2+ indicators is confusing (different scales on same axis)
-- Slope chart scale and label placement needs work
-- Label collision detection needed for direct labels
-- Consider expanding to 10+ chart types (area, waterfall, bump, ridge, etc.)
+- Consider adding interactive tooltips on hover
+- Potential for more chart types: waterfall, ridge plot, treemap
+- Mobile responsive layout not yet optimized
+- Could add export-to-PNG/SVG functionality
+- Consider adding a "story mode" with curated pre-set comparisons
